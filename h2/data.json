@@ -10,16 +10,16 @@
     {
       "mes": "2026-11-01",
       "semanas": 4,
-      "agencias_cotizadoras": 7631,
+      "agencias_cotizadoras": 7711,
       "target": 7718,
-      "pct_cumplimiento": 98.9
+      "pct_cumplimiento": 99.9
     },
     {
       "mes": "2026-12-01",
       "semanas": 5,
-      "agencias_cotizadoras": 0,
+      "agencias_cotizadoras": 356,
       "target": 7601,
-      "pct_cumplimiento": 0.0
+      "pct_cumplimiento": 4.7
     },
     {
       "mes": "2027-01-01",
@@ -56,9 +56,9 @@
       "mes_comercial": "2026-11",
       "semanas": 4,
       "estado": "CIERRE",
-      "agencias_frecuentes": 3196,
+      "agencias_frecuentes": 3201,
       "target": 3584,
-      "pct_cumplimiento": 89.2
+      "pct_cumplimiento": 89.3
     },
     {
       "mes_comercial": "2026-12",
@@ -157,8 +157,14 @@
     {
       "mes": "2026-11-01",
       "semana_inicio": "2026-11-30",
-      "agencias_semana": 153,
-      "agencias_acum_mes": 7631
+      "agencias_semana": 1902,
+      "agencias_acum_mes": 7711
+    },
+    {
+      "mes": "2026-12-01",
+      "semana_inicio": "2026-11-30",
+      "agencias_semana": 356,
+      "agencias_acum_mes": 356
     }
   ],
   "kr22_sem": [
@@ -223,15 +229,15 @@
       "semana": 4,
       "semana_inicio": "2026-11-23",
       "estado": "CIERRE",
-      "compradoras_semana": 5112,
-      "frecuentes_acum": 3196
+      "compradoras_semana": 5128,
+      "frecuentes_acum": 3201
     },
     {
       "mes_comercial": "2026-12",
       "semana": 1,
       "semana_inicio": "2026-11-30",
       "estado": "EN_CURSO",
-      "compradoras_semana": 139,
+      "compradoras_semana": 1629,
       "frecuentes_acum": 0
     }
   ],
@@ -246,16 +252,16 @@
     {
       "mes": "2026-11-01",
       "semanas": 4,
-      "agencias_cotizadoras": 7631,
+      "agencias_cotizadoras": 7711,
       "target": 7718,
-      "pct_cumplimiento": 98.9
+      "pct_cumplimiento": 99.9
     },
     {
       "mes": "2026-12-01",
       "semanas": 5,
-      "agencias_cotizadoras": 0,
+      "agencias_cotizadoras": 356,
       "target": 7601,
-      "pct_cumplimiento": 0.0
+      "pct_cumplimiento": 4.7
     },
     {
       "mes": "2027-01-01",
@@ -292,9 +298,9 @@
       "mes_comercial": "2026-11",
       "semanas": 4,
       "estado": "CIERRE",
-      "agencias_frecuentes": 3196,
+      "agencias_frecuentes": 3201,
       "target": 3584,
-      "pct_cumplimiento": 89.2
+      "pct_cumplimiento": 89.3
     },
     {
       "mes_comercial": "2026-12",
@@ -332,24 +338,24 @@
   "kr11_prog": [
     {
       "mes": "2026-10",
-      "gb_metodo_propio": 3220411.19,
-      "gb_total_usd": 42861647.0,
+      "gb_metodo_propio": 3223141.6,
+      "gb_total_usd": 42896606.56,
       "target": 3282530.45,
-      "pct_cumplimiento": 98.1
+      "pct_cumplimiento": 98.2
     },
     {
       "mes": "2026-11",
-      "gb_metodo_propio": 3601994.77,
-      "gb_total_usd": 40654607.82,
+      "gb_metodo_propio": 3792694.72,
+      "gb_total_usd": 42415396.53,
       "target": 3883044.26,
-      "pct_cumplimiento": 92.8
+      "pct_cumplimiento": 97.7
     },
     {
       "mes": "2026-12",
-      "gb_metodo_propio": 0.0,
-      "gb_total_usd": 0.0,
+      "gb_metodo_propio": 24633.48,
+      "gb_total_usd": 394514.68,
       "target": 4461921.25,
-      "pct_cumplimiento": 0.0
+      "pct_cumplimiento": 0.6
     },
     {
       "mes": "2027-01",
@@ -383,24 +389,24 @@
   "kr11": [
     {
       "mes": "2026-10",
-      "gb_metodo_propio": 3220411.19,
-      "gb_total_usd": 42861647.0,
+      "gb_metodo_propio": 3223141.6,
+      "gb_total_usd": 42896606.56,
       "target": 3282530.45,
-      "pct_cumplimiento": 98.1
+      "pct_cumplimiento": 98.2
     },
     {
       "mes": "2026-11",
-      "gb_metodo_propio": 3601994.77,
-      "gb_total_usd": 40654607.82,
+      "gb_metodo_propio": 3792694.72,
+      "gb_total_usd": 42415396.53,
       "target": 3883044.26,
-      "pct_cumplimiento": 92.8
+      "pct_cumplimiento": 97.7
     },
     {
       "mes": "2026-12",
-      "gb_metodo_propio": 0.0,
-      "gb_total_usd": 0.0,
+      "gb_metodo_propio": 24633.48,
+      "gb_total_usd": 394514.68,
       "target": 4461921.25,
-      "pct_cumplimiento": 0.0
+      "pct_cumplimiento": 0.6
     },
     {
       "mes": "2027-01",

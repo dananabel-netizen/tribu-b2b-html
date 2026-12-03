@@ -2,6 +2,13 @@
  "updated": "2026-12-02",
  "initiatives": [
   [
+   "PDF de cotizaciones",
+   "2026-12-02",
+   "Todos",
+   "",
+   "Se agrego un boton para descargar en pdf en las cotizaciones y otro para copiar link"
+  ],
+  [
    "Cambio en seleccionar Medio de devolución (visual)",
    "2026-11-25",
    "Todos",

@@ -897,6 +897,7 @@ function renderImpact(){
   if(cfg&&cfg.kind==="hdo"){renderHdo(d,cfg);return;}
   if(cfg&&cfg.kind==="gv"){renderGv(d,cfg);return;}
   if(cfg&&cfg.kind==="pp"){renderPp(d,cfg);return;}
+  if(cfg&&cfg.kind==="cq"){renderCq(d,cfg);return;}
   const head=`<div class="imp-hdr one"><div class="imp-line"><span class="imp-eye">Impacto de iniciativa</span><h2>${d.name}</h2>
     <span class="imp-meta">Prendida el <b>${da}/${mo}/${y}</b>${cfg?` · datos al ${fdate(cfg.asof)} (hoy parcial)`:""}</span>
     <span class="tags">${d.countries.map(c=>`<span class="tag">${flag(c)} ${CN[c]||c}</span>`).join("")}${d.cat!=="Sin categoría"?`<span class="tag cat" style="background:${catCol(d.cat)}22;color:${catCol(d.cat)}">${d.cat}</span>`:""}</span></div>
@@ -1257,6 +1258,76 @@ function renderPp(d,cfg){
   $("ppSM").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;shM=b.dataset.m;draw();};
   $("ppAgM").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;agM=b.dataset.m;drawAg();};
   draw();
+}
+function renderCq(d,cfg){
+  const NP=cfg.pre,B=cfg.blocks,pre=B.slice(0,NP),post=B.slice(NP),P=cfg.pdf;
+  const pf=v=>(v>=0?"+":"")+v.toFixed(1).replace(".",",")+"%";
+  const pc=(a,n)=>n?(a/n*100).toFixed(1).replace(".",",")+"%":"-";
+  const nf=(v,k)=>v.toFixed(k==null?1:k).replace(".",",");
+  const grid={color:"rgba(100,116,139,.15)",borderDash:[4,4]},tt={backgroundColor:"#0F1834",padding:10,cornerRadius:8};
+  const kb=(l,v,sub,c)=>`<div style="background:var(--panel2);border-radius:10px;padding:10px 12px;${c?"border-left:4px solid "+c:""}"><div class="kpi-lbl">${l}</div><div class="kpi-val" style="font-size:20px">${v}</div><div class="kpi-sub" style="font-size:11px;color:var(--mut)">${sub}</div></div>`;
+  const sec=(i,t,p,body)=>`<section class="imp-sec" id="isec${i}"><div class="sec-h"><span class="sec-n">${i}</span><div><h3>${t}</h3><p>${p}</p></div></div>${body}</section>`;
+  const card=(t,sub,body)=>`<div class="card"><div class="card-hdr"><div><div class="card-title">${t}</div><div class="card-sub">${sub||""}</div></div></div>${body}</div>`;
+  const cv=(id,h)=>`<div class="ch" style="height:${h||260}px"><canvas id="${id}"></canvas></div>`;
+  const meth=t=>`<details class="meth"><summary>Cómo se calcula</summary><div class="card-sub" style="margin-top:6px">${t}</div></details>`;
+  const avg=(a,i)=>a.reduce((s,x)=>s+x[i],0)/a.length;
+  const head=`<div class="imp-hdr one"><div class="imp-line"><span class="imp-eye">Impacto de iniciativa</span><h2>${cfg.title}</h2>
+    <span class="imp-meta">Prendida el <b>${fdate(cfg.launch)}</b> en todas las agencias HTML · datos al ${fdate(cfg.last)} (hoy parcial) · <b>preliminar</b></span></div>
+    <button class="btn-back" id="impBack">← Volver a iniciativas</button></div>`;
+  const lastP=post.length?post[post.length-1]:null;
+  const cmp=(real,base)=>base?pf((real/base-1)*100):"-";
+  let k2="";
+  if(lastP){
+    const cN=avg(pre,1),cA=avg(pre,2),cp=avg(pre.map(x=>[x[1]/x[2]]),0),nn=avg(pre,8);
+    k2=kb("Cotizaciones por semana",fmtN(lastP[1]),`${cmp(lastP[1],cN)} vs promedio previo (${fmtN(cN)})`,"#64748B")+
+       kb("Agencias cotizadoras por semana",fmtN(lastP[2]),`${cmp(lastP[2],cA)} vs promedio previo (${fmtN(cA)})`,"#64748B")+
+       kb("Cotizaciones por agencia",nf(lastP[1]/lastP[2],2),`promedio previo ${nf(cp,2)} (${cmp(lastP[1]/lastP[2],cp)})`,"#64748B")+
+       kb("Agencias que cotizan por 1ª vez",fmtN(lastP[8]),`promedio previo ${fmtN(nn)} por semana (${cmp(lastP[8],nn)})`,"#64748B");
+  }else k2=`<div class="card-sub" style="grid-column:1/-1">Todavía no hay una semana completa después de la prendida.</div>`;
+  $("impact").innerHTML=head+
+   `<div class="sec-nav">${[["isec1","1 · Key Metrics"],["isec2","2 · ¿Cotizan más?"],["isec3","3 · Uso del PDF"],["isec4","4 · Qué falta validar"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
+   sec(1,"Key Metrics","Uso del PDF y si se cotiza más",
+     card("Uso del PDF","Desde la prendida hasta ayer",`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">`+
+       kb("Cotizaciones con PDF",pc(P.n_pdf,P.n),`${fmtN(P.n_pdf)} de ${fmtN(P.n)} cotizaciones`,"#ED8B08")+
+       kb("Agencias que lo usaron",pc(P.ag_pdf,P.ag),`${fmtN(P.ag_pdf)} de ${fmtN(P.ag)} que cotizaron`,"#ED8B08")+
+       kb("Descargas de PDF",fmtN(P.desc),`${fmtN(P.rep)} agencias lo usaron en 2 cotizaciones o más`,"#ED8B08")+
+       kb("Notas guardadas",fmtN(P.nota),`${pc(P.nota,P.n)} de las cotizaciones`,"#ED8B08")+`</div>`)+
+     card("¿Se cotiza más?",lastP?`Semana del ${fdate(lastP[0])} (primera semana completa después de la prendida) contra el promedio de las ${NP} semanas previas`:"",`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${k2}</div>`+
+       meth(`Cotizaciones creadas en el canal HTML (classic, silver, gold y platinum), por fecha de creación. Semanas de 7 días alineadas a la prendida: las ${NP} previas empiezan el ${fdate(cfg.from_)}. Una semana solo se muestra cuando está completa. La semana previa a la prendida incluye Black Friday, por eso el promedio previo queda más alto de lo habitual.`)))+
+   sec(2,"¿Cotizan más?","Cotizaciones y agencias cotizadoras, semana a semana",
+     card("Cotizaciones por semana","Barra gris = antes de la prendida, naranja = después · línea punteada = promedio previo",cv("cCqN",250))+
+     card("Agencias cotizadoras y cotizaciones por agencia","Barras = agencias distintas que cotizaron en la semana · línea = cotizaciones por agencia",cv("cCqA",250))+
+     card("¿Quiénes cotizan después de la prendida?","Agencias de las semanas posteriores completas",`<table class="stbl"><thead><tr><th>Grupo</th><th class="num">Agencias</th><th class="num">Cotizaciones</th><th class="num">% de las cotizaciones</th></tr></thead><tbody id="cqSeg"></tbody></table>`+
+       meth(`Ya cotizaban = cotizaron en alguna de las ${NP} semanas previas (${fmtN(cfg.uni)} agencias). Reactivadas = cotizaron alguna vez desde 2025 pero no en esas semanas. Nuevas = primera cotización desde la prendida. Las agencias se suman por semana.`))+
+     card("Mix de productos cotizados","Porcentaje de cotizaciones que incluyen cada producto (una cotización puede tener varios)",`<table class="stbl"><thead><tr><th>Producto</th><th class="num">Promedio previo</th><th class="num">Después</th><th class="num">Cambio</th></tr></thead><tbody id="cqMix"></tbody></table>`))+
+   sec(3,"Uso del PDF","Cuántas cotizaciones llevan PDF y qué agencias lo usan",
+     card("Uso del PDF por día","Porcentaje de las cotizaciones del día con al menos una descarga, y de las agencias del día que descargaron",cv("cCqP",250))+
+     card("¿Las agencias que usan PDF cotizan más?","Desde la prendida",`<table class="stbl"><thead><tr><th>Grupo</th><th class="num">Agencias</th><th class="num">Cotizaciones por agencia (después)</th><th class="num">Cotizaciones por semana (antes)</th></tr></thead><tbody id="cqPu"></tbody></table><div class="card-sub" id="cqPuRd" style="margin-top:8px;font-weight:600"></div>`))+
+   sec(4,"Qué falta validar","Límites de esta lectura",
+     card("Antes de sacar conclusiones","",`<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7"><li><b>Pocas semanas:</b> hay ${post.length} semana${post.length===1?"":"s"} completa${post.length===1?"":"s"} después de la prendida. Hace falta más tiempo para separar un efecto real del ruido semanal.</li><li><b>Estacionalidad:</b> la semana previa incluye Black Friday y diciembre tiene otro ritmo. Conviene comparar también contra el mismo período del año anterior.</li><li><b>Otras iniciativas:</b> Personalización de cotizaciones (3/12) y Cotizaciones Vivas (9/12, Chile) salieron en las mismas fechas y no se pueden separar.</li><li><b>Sin grupo de control:</b> el botón se prendió para todas las agencias. Las que usan PDF ya cotizaban más antes, así que esa diferencia no es un efecto del PDF.</li></ul>`));
+  $("impBack").onclick=()=>setPage("lista");
+  $("impact").querySelectorAll(".sec-nav a").forEach(a=>a.onclick=()=>$(a.dataset.t).scrollIntoView({behavior:"smooth",block:"start"}));
+  const lbl=B.map(x=>"Sem "+fdate(x[0]));
+  const colB=B.map((x,i)=>i<NP?"#94A3B8":"#ED8B08");
+  const ln=(label,data,c,dash,extra)=>({type:"line",label,data,borderColor:c,backgroundColor:c,borderWidth:dash?1.5:2.5,borderDash:dash?[6,5]:[],pointRadius:dash?0:3,tension:.25,...(extra||{})});
+  const lo=(sc)=>({...baseOpts,plugins:{legend:{display:true,position:"bottom",labels:{boxWidth:10,boxHeight:10,usePointStyle:true,font:{size:11}}},tooltip:{...tt},vlabels:{on:false},stacklabels:{on:false}},interaction:{mode:"index",intersect:false},scales:sc});
+  const ax=(fmt)=>({y:{beginAtZero:true,grid,ticks:{callback:fmt}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true}}});
+  const aN=avg(pre,1),aA=avg(pre,2);
+  chart("cCqN",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Cotizaciones",data:B.map(x=>x[1]),backgroundColor:colB,borderRadius:4},ln("Promedio previo",B.map(()=>aN),"#0F1834",1)]},options:lo(ax(v=>fmtN(v)))});
+  chart("cCqA",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Agencias cotizadoras",data:B.map(x=>x[2]),backgroundColor:colB,borderRadius:4,yAxisID:"y",order:1},ln("Cotizaciones por agencia",B.map(x=>+(x[1]/x[2]).toFixed(2)),"#0F1834",0,{yAxisID:"y1",order:0})]},
+    options:lo({y:{beginAtZero:true,grid,ticks:{callback:v=>fmtN(v)}},y1:{position:"right",beginAtZero:false,grid:{display:false},ticks:{callback:v=>nf(v,1)}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true}}})});
+  // segmentos
+  const S=cfg.seg,tc=S.ya[1]+S.react[1]+S.nueva[1];
+  $("cqSeg").innerHTML=post.length?[["Ya cotizaban en las semanas previas",S.ya],["Reactivadas (sin cotizar en las semanas previas)",S.react],["Nuevas (primera cotización)",S.nueva]].map(([n,v])=>`<tr><td>${n}</td><td class="num">${fmtN(v[0])}</td><td class="num">${fmtN(v[1])}</td><td class="num">${pc(v[1],tc)}</td></tr>`).join(""):`<tr><td colspan="4">Sin semanas completas todavía</td></tr>`;
+  // mix
+  const mixRow=(n,i)=>{const a=pre.reduce((s,x)=>s+x[i],0)/pre.reduce((s,x)=>s+x[1],0)*100,b=post.length?post.reduce((s,x)=>s+x[i],0)/post.reduce((s,x)=>s+x[1],0)*100:null;
+    return `<tr><td>${n}</td><td class="num">${nf(a)}%</td><td class="num">${b==null?"-":nf(b)+"%"}</td><td class="num">${b==null?"-":(b-a>=0?"+":"")+nf(b-a)+" pp"}</td></tr>`;};
+  $("cqMix").innerHTML=mixRow("Hoteles",3)+mixRow("Vuelos",4)+mixRow("Otros productos",5)+mixRow("Hotel + vuelo",6);
+  // PDF diario
+  const D=cfg.daily;
+  chart("cCqP",{type:"line",data:{labels:D.map(x=>fdate(x[0])),datasets:[ln("% de cotizaciones con PDF",D.map(x=>+(x[2]/x[1]*100).toFixed(1)),"#ED8B08",0),ln("% de agencias que descargaron",D.map(x=>+(x[6]/x[5]*100).toFixed(1)),"#3B82F6",0)]},options:lo({y:{beginAtZero:true,grid,ticks:{callback:v=>v+"%"}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true}}})});
+  $("cqPu").innerHTML=`<tr><td>Usaron el PDF</td><td class="num">${fmtN(P.ag_pdf)}</td><td class="num">${nf(P.cpa_si)}</td><td class="num">${nf(P.pre_si)}</td></tr><tr><td>No lo usaron</td><td class="num">${fmtN(P.ag-P.ag_pdf)}</td><td class="num">${nf(P.cpa_no)}</td><td class="num">${nf(P.pre_no)}</td></tr>`;
+  $("cqPuRd").textContent=`Las agencias que usan PDF ya cotizaban ${nf(P.pre_si/P.pre_no,1)} veces más que el resto antes de la prendida, así que la diferencia no se puede atribuir al PDF.`;
 }
 function renderGv(d,cfg){
   const C=cfg.countries;

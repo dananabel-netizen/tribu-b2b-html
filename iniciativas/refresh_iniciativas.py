@@ -603,6 +603,8 @@ def fetch_all():
         out['pkg_daily'] = q('pkg_daily', Q_PKG_DAILY)
         out['hdo_daily'] = q('hdo_daily', Q_HDO_DAILY)
         out['gv_daily'] = q('gv_daily', Q_GV_DAILY)
+        out['cq_a'] = q('cq_a', q_cq_a(date.today()))
+        out['cq_b'] = q('cq_b', q_cq_b(date.today()))
         out['pp_a'] = q('pp_a', q_pp_a(date.today()))
         out['pp_m'] = q('pp_m', q_pp_m(date.today()))
         out['pp_x'] = q('pp_x', q_pp_x(date.today()))
@@ -644,6 +646,114 @@ def build_ldp(cfg_old, r, today):
     mix = mix_blocks(r['ldp_mix'], today)
     cfg.update(kind='ldp', title=cfg_old.get('title', 'Link de pago en hoteles non ref'), asof=today.isoformat(),
                partial=(today + timedelta(days=1)).isoformat(), daily=daily, daily_c=dc, countries=countries, tot=tot, top=top, mix=mix, cf=build_cf(r['cf_daily'], today))
+    return cfg
+
+
+# ---- PDF de cotizaciones: uso del PDF + si las agencias cotizan más (bloques de 7 días alineados al lanzamiento) ----
+CQ_LAUNCH = '2026-12-02'
+CQ_PRE = 8   # bloques de 7 días previos
+_CQ_CH = "('hoteldo-html-classic','hoteldo-html-gold','hoteldo-html-platinum','hoteldo-html-silver')"
+
+
+def cq_window(today):
+    L = date.fromisoformat(CQ_LAUNCH)
+    return (L - timedelta(days=7 * CQ_PRE)).isoformat(), (today - timedelta(days=1)).isoformat()   # hasta ayer: hoy es parcial
+
+
+def q_cq_a(today):
+    f, t = cq_window(today)
+    return f"""
+with q as (
+  select upper(agency_code) ag, cast(created_at as date) d, products,
+    case when products like '%HOTEL%' then 1 else 0 end h,
+    case when products like '%FLIGHT%' then 1 else 0 end f,
+    case when products is not null and products <> '' and cardinality(filter(split(products, ','), x -> x not in ('HOTEL','FLIGHT',''))) > 0 then 1 else 0 end o,
+    case when products like '%HOTEL%' and products like '%FLIGHT%' then 1 else 0 end hf
+  from raw.socrates_trip_quotations
+  where cast(created_at as date) >= date '{f}' and cast(created_at as date) <= date '{t}' and channel_code in {_CQ_CH}),
+fst as (
+  select upper(agency_code) ag, min(cast(created_at as date)) primera
+  from raw.socrates_trip_quotations
+  where channel_code in {_CQ_CH} and cast(created_at as date) >= date '2025-01-01'
+  group by 1)
+select q.ag, cast(fst.primera as varchar) primera, cast(date_diff('day', date '{f}', q.d) / 7 as integer) blk,
+  count(*) n, sum(h) h, sum(f) f, sum(o) o, sum(hf) hf
+from q left join fst on fst.ag = q.ag
+group by 1,2,3
+"""
+
+
+def q_cq_b(today):
+    f, t = cq_window(today)
+    return f"""
+with c as (
+  select lower(trip_id) trip_id, upper(agency_code) ag, cast(created_at as date) d
+  from raw.socrates_trip_quotations
+  where cast(created_at as date) >= date '{CQ_LAUNCH}' and cast(created_at as date) <= date '{t}' and channel_code in {_CQ_CH}),
+ev as (
+  select regexp_extract(lower(u.url), 'quotations/(p[a-z][0-9a-f]{{40}})', 1) t, lower(u.fl) fl
+  from sot.upa_reduction u
+  where u.date >= '{CQ_LAUNCH}' and lower(u.ch) in {_CQ_CH} and lower(u.fl) in ('quotation-pdf','quotation-note-save')),
+et as (select t, count(case when fl='quotation-pdf' then 1 end) pdf, count(case when fl='quotation-note-save' then 1 end) nota from ev where t <> '' group by 1)
+select cast(c.d as varchar) d, c.ag, count(*) n, count(case when coalesce(et.pdf,0)>0 then 1 end) n_pdf, sum(coalesce(et.pdf,0)) desc_pdf, count(case when coalesce(et.nota,0)>0 then 1 end) n_nota
+from c left join et on et.t = c.trip_id
+group by 1,2
+"""
+
+
+def build_cq(cfg_old, r, today):
+    f, t = cq_window(today)
+    f0, L = date.fromisoformat(f), date.fromisoformat(CQ_LAUNCH)
+    last = date.fromisoformat(t)
+    nb_all = (last - f0).days // 7 + 1
+    blk = {b: dict(n=0, h=0, f=0, o=0, hf=0, ag=set()) for b in range(nb_all)}
+    agpre, agblk, prim = {}, {}, {}
+    for x in r['cq_a']:
+        ag, pr, b, n = x[0], x[1], int(x[2]), int(x[3])
+        if b not in blk:
+            continue
+        z = blk[b]; z['n'] += n; z['h'] += int(x[4]); z['f'] += int(x[5]); z['o'] += int(x[6]); z['hf'] += int(x[7]); z['ag'].add(ag)
+        prim[ag] = str(pr) if pr else ''
+        agblk[(ag, b)] = n
+        if b < CQ_PRE:
+            agpre[ag] = agpre.get(ag, 0) + n
+    done = [b for b in blk if f0 + timedelta(days=7 * (b + 1)) - timedelta(days=1) <= last]   # bloques completos
+    uni = set(agpre)
+    blocks = []
+    for b in done:
+        z = blk[b]
+        act_u = len({a for a in z['ag'] if a in uni})
+        nuevas = sum(1 for a, p in prim.items() if p and f0 <= date.fromisoformat(p) < f0 + timedelta(days=7 * (b + 1)) and f0 + timedelta(days=7 * b) <= date.fromisoformat(p)
+                     and (a, b) in agblk)
+        blocks.append([(f0 + timedelta(days=7 * b)).isoformat(), z['n'], len(z['ag']), z['h'], z['f'], z['o'], z['hf'], act_u, nuevas])
+    # segmentos del primer bloque posterior completo y de todos los posteriores juntos
+    post = [b for b in done if b >= CQ_PRE]
+    seg = {'ya': [0, 0], 'react': [0, 0], 'nueva': [0, 0]}   # [agencias, cotizaciones] (por bloque, sumadas)
+    for b in post:
+        for (a, bb), n in agblk.items():
+            if bb != b:
+                continue
+            k = 'ya' if a in uni else ('nueva' if prim.get(a, '') >= CQ_LAUNCH else 'react')
+            seg[k][0] += 1; seg[k][1] += n
+    # PDF desde el lanzamiento (hasta ayer)
+    days, ags = {}, {}
+    for x in r['cq_b']:
+        d, ag, n, npdf, dpdf, nn = str(x[0]), x[1], int(x[2]), int(x[3]), int(x[4] or 0), int(x[5])
+        z = days.setdefault(d, [0, 0, 0, 0, 0, 0, set(), set()])
+        z[0] += n; z[1] += npdf; z[2] += dpdf; z[3] += nn; z[6].add(ag)
+        if npdf:
+            z[7].add(ag)
+        g = ags.setdefault(ag, [0, 0, 0, 0]); g[0] += n; g[1] += npdf; g[2] += dpdf; g[3] += nn
+    daily = [[d, z[0], z[1], z[2], z[3], len(z[6]), len(z[7])] for d, z in sorted(days.items())]
+    pu = [a for a, g in ags.items() if g[1] > 0]; npu = [a for a, g in ags.items() if g[1] == 0]
+    pre_w = lambda L_: (sum(agpre.get(a, 0) for a in L_) / CQ_PRE / len(L_)) if L_ else 0
+    pdf = dict(ag=len(ags), ag_pdf=len(pu), rep=sum(1 for a in pu if ags[a][1] >= 2), rep5=sum(1 for a in pu if ags[a][1] >= 5),
+               n=sum(g[0] for g in ags.values()), n_pdf=sum(g[1] for g in ags.values()), desc=sum(g[2] for g in ags.values()), nota=sum(g[3] for g in ags.values()),
+               cpa_si=(sum(ags[a][0] for a in pu) / len(pu)) if pu else 0, cpa_no=(sum(ags[a][0] for a in npu) / len(npu)) if npu else 0,
+               pre_si=pre_w(pu), pre_no=pre_w(npu))
+    cfg = dict(cfg_old)
+    cfg.update(kind='cq', title='PDF de cotizaciones', launch=CQ_LAUNCH, pre=CQ_PRE, from_=f, asof=today.isoformat(), last=t,
+               blocks=blocks, uni=len(uni), seg=seg, daily=daily, pdf=pdf)
     return cfg
 
 
@@ -703,6 +813,8 @@ def main():
                                   'Combinaciones de MDP con HDO pay|2026-10-29': 'hdo'})
     cfgs['gv'] = build_gv(cfgs.get('gv', {}), r, today)
     cfgs['pp'] = build_pp(cfgs.get('pp', {}), r, today)
+    cfgs['cq'] = build_cq(cfgs.get('cq', {}), r, today)
+    data['impact']['map']['PDF de cotizaciones|2026-12-02'] = 'cq'
     data['impact']['map']['Promesa de pago en otros productos|2026-10-13'] = 'pp'
     data['impact']['map']['Grilla de tarifas y opciones rápidas en vuelos|2026-11-12'] = 'gv'
     cfgs['pd_ar'] = build_pd(cfgs['pd_ar'], r, q, today)

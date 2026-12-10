@@ -1291,7 +1291,7 @@ function renderCq(d,cfg){
     k4=mx("Hoteles",3)+mx("Vuelos",4)+mx("Otros productos",5)+mx("Hotel + vuelo",6);
   }else k2=`<div class="card-sub" style="grid-column:1/-1">Todavía no hay una semana completa después de la prendida.</div>`;
   $("impact").innerHTML=head+
-   `<div class="sec-nav">${[["isec1","1 · Key Metrics"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
+   `<div class="sec-nav">${[["isec1","1 · Key Metrics"],["isec2","2 · Evolución semanal"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
    sec(1,"Key Metrics","Uso del PDF y si se cotiza más",
      card("Uso del PDF","Desde la prendida hasta ayer",`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">`+
        kb("Cotizaciones que usaron PDF",pc(P.n_pdf,P.n),`${fmtN(P.n_pdf)} de ${fmtN(P.n)} cotizaciones`,"#ED8B08")+
@@ -1300,9 +1300,22 @@ function renderCq(d,cfg){
      card("¿Se cotiza más?",lastP?`Semana del ${fdate(lastP[0])} al ${fdate(addD(lastP[0],6))} (primera semana completa después de la prendida) contra el promedio de las ${NP} semanas previas (${fdate(cfg.from_)} al ${fdate(addD(cfg.launch,-1))})`:"",`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${k2}</div>`+
        `<div class="card-sub" style="margin:14px 0 6px;font-weight:700">Agencias que ya cotizaban (cotizaron en alguna de las ${NP} semanas previas)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${k3}</div>`+
        `<div class="card-sub" style="margin:14px 0 6px;font-weight:700">Qué cotizan (porcentaje de las cotizaciones que incluyen cada producto; una cotización puede tener varios)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${k4}</div>`+
-       meth(`Cotizaciones creadas en el canal HTML (classic, silver, gold y platinum), por fecha de creación. Semanas de 7 días alineadas a la prendida: las ${NP} previas empiezan el ${fdate(cfg.from_)}. Una semana solo se muestra cuando está completa. La semana previa a la prendida incluye Black Friday, por eso el promedio previo queda más alto de lo habitual.`)));
+       meth(`Cotizaciones creadas en el canal HTML (classic, silver, gold y platinum), por fecha de creación. Semanas de 7 días alineadas a la prendida: las ${NP} previas empiezan el ${fdate(cfg.from_)}. Una semana solo se muestra cuando está completa. La semana previa a la prendida incluye Black Friday, por eso el promedio previo queda más alto de lo habitual.`)))+
+   sec(2,"Evolución semanal","Cómo viene semana a semana, antes y después de la prendida",
+     card("Cotizaciones por semana","Barra gris = antes de la prendida, naranja = después · línea punteada = promedio previo",cv("cCqN",250))+
+     card("Agencias cotizadoras y cotizaciones por agencia","Barras = agencias distintas que cotizaron en la semana · línea = cotizaciones por agencia",cv("cCqA",250)));
+
   $("impBack").onclick=()=>setPage("lista");
   $("impact").querySelectorAll(".sec-nav a").forEach(a=>a.onclick=()=>$(a.dataset.t).scrollIntoView({behavior:"smooth",block:"start"}));
+  const lbl=B.map(x=>"Sem "+fdate(x[0]));
+  const colB=B.map((x,i)=>i<NP?"#94A3B8":"#ED8B08");
+  const ln=(label,data,c,dash,extra)=>({type:"line",label,data,borderColor:c,backgroundColor:c,borderWidth:dash?1.5:2.5,borderDash:dash?[6,5]:[],pointRadius:dash?0:3,tension:.25,...(extra||{})});
+  const lo=(sc)=>({...baseOpts,plugins:{legend:{display:true,position:"bottom",labels:{boxWidth:10,boxHeight:10,usePointStyle:true,font:{size:11}}},tooltip:{...tt},vlabels:{on:false},stacklabels:{on:false}},interaction:{mode:"index",intersect:false},scales:sc});
+  const ax=(fmt)=>({y:{beginAtZero:true,grid,ticks:{callback:fmt}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true}}});
+  const aN=avg(pre,1),aA=avg(pre,2);
+  chart("cCqN",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Cotizaciones",data:B.map(x=>x[1]),backgroundColor:colB,borderRadius:4},ln("Promedio previo",B.map(()=>aN),"#0F1834",1)]},options:lo(ax(v=>fmtN(v)))});
+  chart("cCqA",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Agencias cotizadoras",data:B.map(x=>x[2]),backgroundColor:colB,borderRadius:4,yAxisID:"y",order:1},ln("Cotizaciones por agencia",B.map(x=>+(x[1]/x[2]).toFixed(2)),"#0F1834",0,{yAxisID:"y1",order:0})]},
+    options:lo({y:{beginAtZero:true,grid,ticks:{callback:v=>fmtN(v)}},y1:{position:"right",beginAtZero:false,grid:{display:false},ticks:{callback:v=>nf(v,1)}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true}}})});
 }
 function renderGv(d,cfg){
   const C=cfg.countries;

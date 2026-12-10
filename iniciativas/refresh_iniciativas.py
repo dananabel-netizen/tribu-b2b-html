@@ -605,6 +605,7 @@ def fetch_all():
         out['gv_daily'] = q('gv_daily', Q_GV_DAILY)
         out['cq_a'] = q('cq_a', q_cq_a(date.today()))
         out['cq_b'] = q('cq_b', q_cq_b(date.today()))
+        out['cq_p'] = q('cq_p', q_cq_p(date.today()))
         out['pp_a'] = q('pp_a', q_pp_a(date.today()))
         out['pp_m'] = q('pp_m', q_pp_m(date.today()))
         out['pp_x'] = q('pp_x', q_pp_x(date.today()))
@@ -701,6 +702,18 @@ group by 1,2
 """
 
 
+def q_cq_p(today):
+    f, t = cq_window(today)
+    return f"""
+with q as (
+  select cast(date_diff('day', date '{f}', cast(created_at as date)) / 7 as integer) blk, array_distinct(split(products, ',')) ps
+  from raw.socrates_trip_quotations
+  where cast(created_at as date) >= date '{f}' and cast(created_at as date) <= date '{t}' and channel_code in {_CQ_CH}
+    and products is not null and products <> '')
+select blk, p, count(*) n from q cross join unnest(ps) as t(p) where p <> '' group by 1,2
+"""
+
+
 def build_cq(cfg_old, r, today):
     f, t = cq_window(today)
     f0, L = date.fromisoformat(f), date.fromisoformat(CQ_LAUNCH)
@@ -727,6 +740,10 @@ def build_cq(cfg_old, r, today):
                      and (a, b) in agblk)
         cot_u = sum(n for (aa, bb), n in agblk.items() if bb == b and aa in uni)   # cotizaciones de las agencias que ya cotizaban
         blocks.append([(f0 + timedelta(days=7 * b)).isoformat(), z['n'], len(z['ag']), z['h'], z['f'], z['o'], z['hf'], act_u, nuevas, cot_u])
+    prods = {}   # cotizaciones que incluyen cada producto, por bloque completo (una cotización cuenta una vez por producto)
+    for x in r['cq_p']:
+        if int(x[0]) in done:
+            prods.setdefault(x[1], [0] * len(done))[done.index(int(x[0]))] = int(x[2])
     # segmentos del primer bloque posterior completo y de todos los posteriores juntos
     post = [b for b in done if b >= CQ_PRE]
     seg = {'ya': [0, 0], 'react': [0, 0], 'nueva': [0, 0]}   # [agencias, cotizaciones] (por bloque, sumadas)
@@ -754,7 +771,7 @@ def build_cq(cfg_old, r, today):
                pre_si=pre_w(pu), pre_no=pre_w(npu))
     cfg = dict(cfg_old)
     cfg.update(kind='cq', title='PDF de cotizaciones', launch=CQ_LAUNCH, pre=CQ_PRE, from_=f, asof=today.isoformat(), last=t,
-               blocks=blocks, uni=len(uni), seg=seg, daily=daily, pdf=pdf)
+               blocks=blocks, prods=prods, uni=len(uni), seg=seg, daily=daily, pdf=pdf)
     return cfg
 
 

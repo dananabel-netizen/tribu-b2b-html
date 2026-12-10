@@ -1291,7 +1291,7 @@ function renderCq(d,cfg){
     k4=mx("Hoteles",3)+mx("Vuelos",4)+mx("Otros productos",5)+mx("Hotel + vuelo",6);
   }else k2=`<div class="card-sub" style="grid-column:1/-1">Todavía no hay una semana completa después de la prendida.</div>`;
   $("impact").innerHTML=head+
-   `<div class="sec-nav">${[["isec1","1 · Key Metrics"],["isec2","2 · Evolución semanal"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
+   `<div class="sec-nav">${[["isec1","1 · Key Metrics"],["isec2","2 · Evolución semanal"],["isec3","3 · Productos"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
    sec(1,"Key Metrics","Uso del PDF y si se cotiza más",
      card("Uso del PDF","Desde la prendida hasta ayer",`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">`+
        kb("Cotizaciones que usaron PDF",pc(P.n_pdf,P.n),`${fmtN(P.n_pdf)} de ${fmtN(P.n)} cotizaciones`,"#ED8B08")+
@@ -1303,8 +1303,22 @@ function renderCq(d,cfg){
        meth(`Cotizaciones creadas en el canal HTML (classic, silver, gold y platinum), por fecha de creación. Semanas de 7 días alineadas a la prendida: las ${NP} previas empiezan el ${fdate(cfg.from_)}. Una semana solo se muestra cuando está completa. La semana previa a la prendida incluye Black Friday, por eso el promedio previo queda más alto de lo habitual.`)))+
    sec(2,"Evolución semanal","Cómo viene semana a semana, antes y después de la prendida",
      card("Cotizaciones por semana","Barra gris = antes de la prendida, naranja = después · línea punteada = promedio previo",cv("cCqN",250))+
-     card("Agencias cotizadoras y cotizaciones por agencia","Barras = agencias distintas que cotizaron en la semana · línea = cotizaciones por agencia",cv("cCqA",250)));
+     card("Agencias cotizadoras y cotizaciones por agencia","Barras = agencias distintas que cotizaron en la semana · línea = cotizaciones por agencia",cv("cCqA",250)))+
+   sec(3,"Productos","¿Hay algún producto que se cotice más (o menos) que antes?",
+     card("Cotizaciones por producto",lastP?`Semana del ${fdate(lastP[0])} al ${fdate(addD(lastP[0],6))} contra el promedio de las ${NP} semanas previas`:"",`<table class="stbl"><thead><tr><th>Producto</th><th class="num">Promedio previo por semana</th><th class="num">Semana después</th><th class="num">Variación</th><th class="num">Variación vs el total</th><th class="num">% de las cotizaciones antes</th><th class="num">% después</th></tr></thead><tbody id="cqPr"></tbody></table>`+
+       meth(`Cotizaciones del canal HTML que incluyen cada producto. Una cotización con varios productos cuenta una vez en cada uno, por eso la columna no suma el total. "Variación vs el total" = variación del producto menos la variación de todas las cotizaciones: si es positiva, el producto se cotiza relativamente más que el resto.`)));
 
+  // productos
+  if(lastP&&cfg.prods){
+    const PN={HOTEL:"Hoteles",FLIGHT:"Vuelos",TRANSFER:"Traslados",INSURANCE:"Asistencia",TOUR:"Actividades",CAR:"Autos",TICKET:"Entradas"};
+    const nbk=B.length,li=nbk-1,tot=B.map(x=>x[1]);
+    const tPre=tot.slice(0,NP).reduce((t,x)=>t+x,0)/NP,tVar=(tot[li]/tPre-1)*100;
+    const rows=Object.entries(cfg.prods).map(([k,v])=>{const pr=v.slice(0,NP).reduce((t,x)=>t+x,0)/NP,po=v[li],va=(po/pr-1)*100;
+      const sp=v.slice(0,NP).reduce((t,x)=>t+x,0)/tot.slice(0,NP).reduce((t,x)=>t+x,0)*100,sq=po/tot[li]*100;return {k,pr,po,va,rel:va-tVar,sp,sq};}).sort((a,b)=>b.pr-a.pr);
+    const cl=v=>`style="color:${v>=0?"#059669":"#DC2626"};font-weight:600"`;
+    $("cqPr").innerHTML=rows.map(r=>`<tr><td>${PN[r.k]||r.k}</td><td class="num">${fmtN(r.pr)}</td><td class="num">${fmtN(r.po)}</td><td class="num">${pf(r.va)}</td><td class="num" ${cl(r.rel)}>${(r.rel>=0?"+":"")+nf(r.rel)} pp</td><td class="num">${nf(r.sp)}%</td><td class="num">${nf(r.sq)}%</td></tr>`).join("")+
+      `<tr style="font-weight:700"><td>Total de cotizaciones</td><td class="num">${fmtN(tPre)}</td><td class="num">${fmtN(tot[li])}</td><td class="num">${pf(tVar)}</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>`;
+  }
   $("impBack").onclick=()=>setPage("lista");
   $("impact").querySelectorAll(".sec-nav a").forEach(a=>a.onclick=()=>$(a.dataset.t).scrollIntoView({behavior:"smooth",block:"start"}));
   const lbl=B.map(x=>"Sem "+fdate(x[0]));

@@ -1277,13 +1277,18 @@ function renderCq(d,cfg){
     <button class="btn-back" id="impBack">← Volver a iniciativas</button></div>`;
   const lastP=post.length?post[post.length-1]:null;
   const cmp=(real,base)=>base?pf((real/base-1)*100):"-";
-  let k2="";
+  let k2="",k3="",k4="";
   if(lastP){
     const cN=avg(pre,1),cA=avg(pre,2),cp=avg(pre.map(x=>[x[1]/x[2]]),0),nn=avg(pre,8);
     k2=kb("Cotizaciones por semana",fmtN(lastP[1]),`${cmp(lastP[1],cN)} vs promedio previo (${fmtN(cN)})`,"#64748B")+
        kb("Agencias cotizadoras por semana",fmtN(lastP[2]),`${cmp(lastP[2],cA)} vs promedio previo (${fmtN(cA)})`,"#64748B")+
        kb("Cotizaciones por agencia",nf(lastP[1]/lastP[2],2),`promedio previo ${nf(cp,2)} (${cmp(lastP[1]/lastP[2],cp)})`,"#64748B")+
        kb("Agencias que cotizan por 1ª vez",fmtN(lastP[8]),`promedio previo ${fmtN(nn)} por semana (${cmp(lastP[8],nn)})`,"#64748B");
+    const shP=avg(pre.map(x=>[x[7]/cfg.uni*100]),0),cuP=pre.reduce((t,x)=>t+x[9],0)/pre.reduce((t,x)=>t+x[7],0);
+    k3=kb("Volvieron a cotizar en la semana",nf(lastP[7]/cfg.uni*100)+"%",`${fmtN(lastP[7])} de ${fmtN(cfg.uni)} · promedio previo ${nf(shP)}%`,"#64748B")+
+       kb("Cotizaciones por agencia activa",nf(lastP[9]/lastP[7],2),`promedio previo ${nf(cuP,2)} (${cmp(lastP[9]/lastP[7],cuP)})`,"#64748B");
+    const mx=(n,i)=>{const a=pre.reduce((t,x)=>t+x[i],0)/pre.reduce((t,x)=>t+x[1],0)*100,b=lastP[i]/lastP[1]*100;return kb(n,nf(b)+"%",`promedio previo ${nf(a)}% (${b-a>=0?"+":""}${nf(b-a)} pp)`,"#64748B");};
+    k4=mx("Hoteles",3)+mx("Vuelos",4)+mx("Otros productos",5)+mx("Hotel + vuelo",6);
   }else k2=`<div class="card-sub" style="grid-column:1/-1">Todavía no hay una semana completa después de la prendida.</div>`;
   $("impact").innerHTML=head+
    `<div class="sec-nav">${[["isec1","1 · Key Metrics"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
@@ -1293,6 +1298,8 @@ function renderCq(d,cfg){
        kb("Agencias que lo usaron",pc(P.ag_pdf,P.ag),`${fmtN(P.ag_pdf)} de ${fmtN(P.ag)} que cotizaron`,"#ED8B08")+
        kb("Descargas de PDF",fmtN(P.desc),`${fmtN(P.rep)} agencias lo usaron en 2 cotizaciones o más`,"#ED8B08")+`</div>`)+
      card("¿Se cotiza más?",lastP?`Semana del ${fdate(lastP[0])} al ${fdate(addD(lastP[0],6))} (primera semana completa después de la prendida) contra el promedio de las ${NP} semanas previas (${fdate(cfg.from_)} al ${fdate(addD(cfg.launch,-1))})`:"",`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${k2}</div>`+
+       `<div class="card-sub" style="margin:14px 0 6px;font-weight:700">Agencias que ya cotizaban (cotizaron en alguna de las ${NP} semanas previas)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${k3}</div>`+
+       `<div class="card-sub" style="margin:14px 0 6px;font-weight:700">Qué cotizan (porcentaje de las cotizaciones que incluyen cada producto; una cotización puede tener varios)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${k4}</div>`+
        meth(`Cotizaciones creadas en el canal HTML (classic, silver, gold y platinum), por fecha de creación. Semanas de 7 días alineadas a la prendida: las ${NP} previas empiezan el ${fdate(cfg.from_)}. Una semana solo se muestra cuando está completa. La semana previa a la prendida incluye Black Friday, por eso el promedio previo queda más alto de lo habitual.`)));
   $("impBack").onclick=()=>setPage("lista");
   $("impact").querySelectorAll(".sec-nav a").forEach(a=>a.onclick=()=>$(a.dataset.t).scrollIntoView({behavior:"smooth",block:"start"}));

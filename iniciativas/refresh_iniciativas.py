@@ -725,7 +725,8 @@ def build_cq(cfg_old, r, today):
         act_u = len({a for a in z['ag'] if a in uni})
         nuevas = sum(1 for a, p in prim.items() if p and f0 <= date.fromisoformat(p) < f0 + timedelta(days=7 * (b + 1)) and f0 + timedelta(days=7 * b) <= date.fromisoformat(p)
                      and (a, b) in agblk)
-        blocks.append([(f0 + timedelta(days=7 * b)).isoformat(), z['n'], len(z['ag']), z['h'], z['f'], z['o'], z['hf'], act_u, nuevas])
+        cot_u = sum(n for (aa, bb), n in agblk.items() if bb == b and aa in uni)   # cotizaciones de las agencias que ya cotizaban
+        blocks.append([(f0 + timedelta(days=7 * b)).isoformat(), z['n'], len(z['ag']), z['h'], z['f'], z['o'], z['hf'], act_u, nuevas, cot_u])
     # segmentos del primer bloque posterior completo y de todos los posteriores juntos
     post = [b for b in done if b >= CQ_PRE]
     seg = {'ya': [0, 0], 'react': [0, 0], 'nueva': [0, 0]}   # [agencias, cotizaciones] (por bloque, sumadas)

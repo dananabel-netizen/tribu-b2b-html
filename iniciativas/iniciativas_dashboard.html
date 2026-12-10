@@ -1287,11 +1287,10 @@ function renderCq(d,cfg){
   $("impact").innerHTML=head+
    `<div class="sec-nav">${[["isec1","1 · Key Metrics"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
    sec(1,"Key Metrics","Uso del PDF y si se cotiza más",
-     card("Uso del PDF","Desde la prendida hasta ayer",`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">`+
-       kb("Cotizaciones con PDF",pc(P.n_pdf,P.n),`${fmtN(P.n_pdf)} de ${fmtN(P.n)} cotizaciones`,"#ED8B08")+
+     card("Uso del PDF","Desde la prendida hasta ayer",`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">`+
+       kb("Cotizaciones que usaron PDF",pc(P.n_pdf,P.n),`${fmtN(P.n_pdf)} de ${fmtN(P.n)} cotizaciones`,"#ED8B08")+
        kb("Agencias que lo usaron",pc(P.ag_pdf,P.ag),`${fmtN(P.ag_pdf)} de ${fmtN(P.ag)} que cotizaron`,"#ED8B08")+
-       kb("Descargas de PDF",fmtN(P.desc),`${fmtN(P.rep)} agencias lo usaron en 2 cotizaciones o más`,"#ED8B08")+
-       kb("Notas guardadas",fmtN(P.nota),`${pc(P.nota,P.n)} de las cotizaciones`,"#ED8B08")+`</div>`)+
+       kb("Descargas de PDF",fmtN(P.desc),`${fmtN(P.rep)} agencias lo usaron en 2 cotizaciones o más`,"#ED8B08")+`</div>`)+
      card("¿Se cotiza más?",lastP?`Semana del ${fdate(lastP[0])} (primera semana completa después de la prendida) contra el promedio de las ${NP} semanas previas`:"",`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${k2}</div>`+
        meth(`Cotizaciones creadas en el canal HTML (classic, silver, gold y platinum), por fecha de creación. Semanas de 7 días alineadas a la prendida: las ${NP} previas empiezan el ${fdate(cfg.from_)}. Una semana solo se muestra cuando está completa. La semana previa a la prendida incluye Black Friday, por eso el promedio previo queda más alto de lo habitual.`)));
   $("impBack").onclick=()=>setPage("lista");

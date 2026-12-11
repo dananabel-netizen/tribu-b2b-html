@@ -606,6 +606,7 @@ def fetch_all():
         out['cq_a'] = q('cq_a', q_cq_a(date.today()))
         out['cq_b'] = q('cq_b', q_cq_b(date.today()))
         out['cq_p'] = q('cq_p', q_cq_p(date.today()))
+        out['cq_c'] = q('cq_c', q_cq_c(date.today()))
         out['pp_a'] = q('pp_a', q_pp_a(date.today()))
         out['pp_m'] = q('pp_m', q_pp_m(date.today()))
         out['pp_x'] = q('pp_x', q_pp_x(date.today()))
@@ -702,6 +703,16 @@ group by 1,2
 """
 
 
+def q_cq_c(today):
+    f, t = cq_window(today)
+    return f"""
+select upper(q.agency_code) ag, max(upper(pp.country)) c
+from raw.socrates_trip_quotations q left join lake.ch_bo_partner_partner pp on upper(pp.partner_code) = upper(q.agency_code)
+where cast(q.created_at as date) >= date '{f}' and cast(q.created_at as date) <= date '{t}' and q.channel_code in {_CQ_CH}
+group by 1
+"""
+
+
 def q_cq_p(today):
     f, t = cq_window(today)
     return f"""
@@ -769,8 +780,29 @@ def build_cq(cfg_old, r, today):
                n=sum(g[0] for g in ags.values()), n_pdf=sum(g[1] for g in ags.values()), desc=sum(g[2] for g in ags.values()), nota=sum(g[3] for g in ags.values()),
                cpa_si=(sum(ags[a][0] for a in pu) / len(pu)) if pu else 0, cpa_no=(sum(ags[a][0] for a in npu) / len(npu)) if npu else 0,
                pre_si=pre_w(pu), pre_no=pre_w(npu), nuevas=sum(1 for a in ags if prim.get(a, '') >= CQ_LAUNCH))
+    # por país: [país, cot previo/sem, cot última sem, ag previo, ag última, nuevas previo, nuevas última, cot PDF post, cot post, ag PDF, ag post]
+    ctry = {x[0]: (x[1] or 'N/D') for x in r['cq_c']}
+    lb = done[-1] if done and done[-1] >= CQ_PRE else None
+    paises = []
+    if lb is not None:
+        cs = {}
+        for (a, bb), n in agblk.items():
+            z = cs.setdefault(ctry.get(a, 'N/D'), dict(cot=[0] * (lb + 1), ag=[0] * (lb + 1), nu=[0] * (lb + 1)))
+            if bb <= lb:
+                z['cot'][bb] += n; z['ag'][bb] += 1
+                p_ = prim.get(a, '')
+                if p_ and f0 + timedelta(days=7 * bb) <= date.fromisoformat(p_) < f0 + timedelta(days=7 * (bb + 1)):
+                    z['nu'][bb] += 1
+        pz = {}
+        for a, g in ags.items():
+            y = pz.setdefault(ctry.get(a, 'N/D'), [0, 0, 0, 0]); y[0] += g[0]; y[1] += g[1]; y[2] += 1; y[3] += 1 if g[1] else 0
+        for c, z in cs.items():
+            y = pz.get(c, [0, 0, 0, 0])
+            av = lambda v: sum(v[:CQ_PRE]) / CQ_PRE
+            paises.append([c, av(z['cot']), z['cot'][lb], av(z['ag']), z['ag'][lb], av(z['nu']), z['nu'][lb], y[1], y[0], y[3], y[2]])
+        paises.sort(key=lambda x: -x[1])
     cfg = dict(cfg_old)
-    cfg.update(kind='cq', title='PDF de cotizaciones', launch=CQ_LAUNCH, pre=CQ_PRE, from_=f, asof=today.isoformat(), last=t,
+    cfg.update(kind='cq', paises=paises, lastb=(f0 + timedelta(days=7 * lb)).isoformat() if lb is not None else '', title='PDF de cotizaciones', launch=CQ_LAUNCH, pre=CQ_PRE, from_=f, asof=today.isoformat(), last=t,
                blocks=blocks, prods=prods, uni=len(uni), seg=seg, daily=daily, pdf=pdf)
     return cfg
 

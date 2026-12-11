@@ -1277,7 +1277,7 @@ function renderCq(d,cfg){
     <button class="btn-back" id="impBack">← Volver a iniciativas</button></div>`;
   const lastP=post.length?post[post.length-1]:null;
   $("impact").innerHTML=head+
-   `<div class="sec-nav">${[["isec1","1 · Key Metrics"],["isec2","2 · Evolución semanal"],["isec3","3 · Productos"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
+   `<div class="sec-nav">${[["isec1","1 · Key Metrics"],["isec2","2 · Evolución semanal"],["isec3","3 · Productos"],["isec4","4 · Por país"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
    sec(1,"Key Metrics","Uso del PDF y si se cotiza más",
      card("Uso del PDF","Desde la prendida hasta ayer",`<div class="card-sub" style="margin:0 0 6px;font-weight:700">Cotizaciones</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">`+
        kb("Cotizaciones totales",fmtN(P.n),`del ${fdate(cfg.launch)} al ${fdate(cfg.last)}`,"#64748B")+
@@ -1293,8 +1293,19 @@ function renderCq(d,cfg){
      card("Agencias cotizadoras y cotizaciones por agencia","Barras = agencias distintas que cotizaron en la semana · línea = cotizaciones por agencia",cv("cCqA",250)))+
    sec(3,"Productos","¿Hay algún producto que se cotice más (o menos) que antes?",
      card("Cotizaciones por producto",lastP?`Semana del ${fdate(lastP[0])} al ${fdate(addD(lastP[0],6))} contra el promedio de las ${NP} semanas previas`:"",`<table class="stbl"><thead><tr><th>Producto</th><th class="num">Promedio previo por semana</th><th class="num">Semana después</th><th class="num">Variación</th><th class="num">Variación vs el total</th><th class="num">% de las cotizaciones antes</th><th class="num">% después</th></tr></thead><tbody id="cqPr"></tbody></table>`+
-       meth(`Cotizaciones del canal HTML que incluyen cada producto. Una cotización con varios productos cuenta una vez en cada uno, por eso la columna no suma el total. "Variación vs el total" = variación del producto menos la variación de todas las cotizaciones: si es positiva, el producto se cotiza relativamente más que el resto.`)));
+       meth(`Cotizaciones del canal HTML que incluyen cada producto. Una cotización con varios productos cuenta una vez en cada uno, por eso la columna no suma el total. "Variación vs el total" = variación del producto menos la variación de todas las cotizaciones: si es positiva, el producto se cotiza relativamente más que el resto.`))+
+   sec(4,"Por país","¿Hay algún país que empezó a cotizar más?",
+     card("Cotizaciones por país",lastP?`Semana del ${fdate(lastP[0])} al ${fdate(addD(lastP[0],6))} contra el promedio de las ${NP} semanas previas · uso del PDF desde la prendida hasta ayer`:"",`<table class="stbl"><thead><tr><th>País</th><th class="num">Cotizaciones previo por semana</th><th class="num">Semana después</th><th class="num">Variación</th><th class="num">Agencias previo</th><th class="num">Agencias después</th><th class="num">Variación</th><th class="num">1ª vez previo</th><th class="num">1ª vez después</th><th class="num">Cotizaciones con PDF</th><th class="num">Agencias que lo usaron</th></tr></thead><tbody id="cqPa"></tbody></table>`+
+       meth(`País de la agencia según el registro de partners. Misma semana y mismo promedio previo que arriba. "1ª vez" = agencias cuya primera cotización fue en esa semana. Variación en verde o rojo cuando se aleja más de 5 puntos de la variación del total.`)));
 
+
+  // países
+  if(lastP&&cfg.paises&&cfg.paises.length){
+    const PA=cfg.paises,sm=i=>PA.reduce((t,x)=>t+x[i],0),tv=(sm(2)/sm(1)-1)*100;
+    const vv=(a,b)=>b?(a/b-1)*100:0,cc=v=>Math.abs(v-tv)>5?`style="color:${v>=tv?"#059669":"#DC2626"};font-weight:600"`:"";
+    const row=(n,x)=>{const vc=vv(x[2],x[1]),va=vv(x[4],x[3]);return `<tr><td>${n}</td><td class="num">${fmtN(x[1])}</td><td class="num">${fmtN(x[2])}</td><td class="num" ${cc(vc)}>${pf(vc)}</td><td class="num">${fmtN(x[3])}</td><td class="num">${fmtN(x[4])}</td><td class="num">${pf(va)}</td><td class="num">${nf(x[5],0)}</td><td class="num">${fmtN(x[6])}</td><td class="num">${pc(x[7],x[8])}</td><td class="num">${pc(x[9],x[10])}</td></tr>`;};
+    $("cqPa").innerHTML=PA.map(x=>row(x[0],x)).join("")+`<tr style="font-weight:700">`+row("Total",[0,sm(1),sm(2),sm(3),sm(4),sm(5),sm(6),sm(7),sm(8),sm(9),sm(10)]).slice(4);
+  }
   // productos
   if(lastP&&cfg.prods){
     const PN={HOTEL:"Hoteles",FLIGHT:"Vuelos",TRANSFER:"Traslados",INSURANCE:"Asistencia",TOUR:"Actividades",CAR:"Autos",TICKET:"Entradas"};

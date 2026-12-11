@@ -801,8 +801,12 @@ def build_cq(cfg_old, r, today):
             av = lambda v: sum(v[:CQ_PRE]) / CQ_PRE
             paises.append([c, av(z['cot']), z['cot'][lb], av(z['ag']), z['ag'][lb], av(z['nu']), z['nu'][lb], y[1], y[0], y[3], y[2]])
         paises.sort(key=lambda x: -x[1])
+    paisw = {}   # cotizaciones por semana completa y país
+    for (a_, bb), n in agblk.items():
+        if bb in done:
+            paisw.setdefault(ctry.get(a_, 'N/D'), [0] * len(done))[done.index(bb)] += n
     cfg = dict(cfg_old)
-    cfg.update(kind='cq', paises=paises, lastb=(f0 + timedelta(days=7 * lb)).isoformat() if lb is not None else '', title='PDF de cotizaciones', launch=CQ_LAUNCH, pre=CQ_PRE, from_=f, asof=today.isoformat(), last=t,
+    cfg.update(kind='cq', paisw=paisw, paises=paises, lastb=(f0 + timedelta(days=7 * lb)).isoformat() if lb is not None else '', title='PDF de cotizaciones', launch=CQ_LAUNCH, pre=CQ_PRE, from_=f, asof=today.isoformat(), last=t,
                blocks=blocks, prods=prods, uni=len(uni), seg=seg, daily=daily, pdf=pdf)
     return cfg
 

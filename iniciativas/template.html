@@ -1287,7 +1287,7 @@ function renderCq(d,cfg){
        kb("Agencias que cotizaron",fmtN(P.ag),"agencias distintas con al menos una cotización","#64748B")+
        kb("Agencias que lo usaron",pc(P.ag_pdf,P.ag),`${fmtN(P.ag_pdf)} de ${fmtN(P.ag)} que cotizaron`,"#ED8B08")+
        kb("Agencias que cotizan por 1ª vez",fmtN(P.nuevas),"su primera cotización fue después de la prendida","#64748B")+`</div>`+
-       meth(`Cotizaciones creadas en el canal HTML (classic, silver, gold y platinum), por fecha de creación, desde la prendida hasta ayer (hoy es parcial). El PDF se mide con el evento de descarga de la cotización.`))+
+       meth(`Cotizaciones creadas en el canal HTML (classic, silver, gold y platinum), por fecha de creación, desde la prendida hasta ayer (hoy es parcial). El PDF se mide con el evento de descarga de la cotización.`)))+
    sec(2,"Evolución semanal","Cómo viene semana a semana, antes y después de la prendida",
      card("Cotizaciones por semana","Barra gris = antes de la prendida, naranja = después · línea punteada = promedio previo",cv("cCqN",250))+
      card("Agencias cotizadoras y cotizaciones por agencia","Barras = agencias distintas que cotizaron en la semana · línea = cotizaciones por agencia",cv("cCqA",250)))+

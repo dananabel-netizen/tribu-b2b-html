@@ -768,7 +768,7 @@ def build_cq(cfg_old, r, today):
     pdf = dict(ag=len(ags), ag_pdf=len(pu), rep=sum(1 for a in pu if ags[a][1] >= 2), rep5=sum(1 for a in pu if ags[a][1] >= 5),
                n=sum(g[0] for g in ags.values()), n_pdf=sum(g[1] for g in ags.values()), desc=sum(g[2] for g in ags.values()), nota=sum(g[3] for g in ags.values()),
                cpa_si=(sum(ags[a][0] for a in pu) / len(pu)) if pu else 0, cpa_no=(sum(ags[a][0] for a in npu) / len(npu)) if npu else 0,
-               pre_si=pre_w(pu), pre_no=pre_w(npu))
+               pre_si=pre_w(pu), pre_no=pre_w(npu), nuevas=sum(1 for a in ags if prim.get(a, '') >= CQ_LAUNCH))
     cfg = dict(cfg_old)
     cfg.update(kind='cq', title='PDF de cotizaciones', launch=CQ_LAUNCH, pre=CQ_PRE, from_=f, asof=today.isoformat(), last=t,
                blocks=blocks, prods=prods, uni=len(uni), seg=seg, daily=daily, pdf=pdf)

@@ -1288,7 +1288,7 @@ function renderCq(d,cfg){
        kb("Agencias que cotizaron",fmtN(P.ag),"agencias distintas con al menos una cotización","#64748B")+
        kb(PZ?"Agencias que usaron la personalización":"Agencias que usaron el PDF",pc(P.ag_pdf,P.ag),`${fmtN(P.ag_pdf)} de ${fmtN(P.ag)} que cotizaron`,"#ED8B08")+
        kb("Agencias que cotizan por 1ª vez",fmtN(P.nuevas),"su primera cotización fue después de la prendida","#64748B")+
-       (cfg.paises&&cfg.paises.length?(()=>{const q=[...cfg.paises].sort((a,b)=>b[10]-a[10]),t=q.reduce((s,x)=>s+x[10],0);return kb("Agencias por país",`${q[0][0]} ${pc(q[0][10],t)}`,q.slice(0,4).map(x=>`${x[0]} ${fmtN(x[10])}`).join(" · ")+(q.length>4?` · +${q.length-4} países`:""),"#64748B");})():"")+`</div>`+
+       (cfg.paises&&cfg.paises.length?(()=>{const q=[...cfg.paises].filter(x=>x[11]>0).sort((a,b)=>b[11]-a[11]),t=q.reduce((s,x)=>s+x[11],0);return q.length?kb("Agencias nuevas por país",`${q[0][0]} ${pc(q[0][11],t)}`,q.slice(0,4).map(x=>`${x[0]} ${fmtN(x[11])}`).join(" · ")+(q.length>4?` · +${q.length-4} países`:""),"#64748B"):"";})():"")+`</div>`+
        meth(`Cotizaciones creadas en el canal HTML (classic, silver, gold y platinum), por fecha de creación, desde la prendida hasta ayer (hoy es parcial). ${PZ?"La personalización se mide con los eventos de nota guardada y nota eliminada de la cotización.":"El PDF se mide con el evento de descarga de la cotización."}`)))+
    sec(2,"Evolución semanal","Cómo viene semana a semana, antes y después de la prendida",
      card("Cotizaciones por semana","Barra gris = antes de la prendida, naranja = después · línea punteada = promedio previo",cv("cCqN",250))+

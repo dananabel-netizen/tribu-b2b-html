@@ -800,11 +800,11 @@ def build_cq(cfg_old, r, today, L0=CQ_LAUNCH, p='cq', mode='pdf', title='PDF de 
                     z['nu'][bb] += 1
         pz = {}
         for a, g in ags.items():
-            y = pz.setdefault(ctry.get(a, 'N/D'), [0, 0, 0, 0]); y[0] += g[0]; y[1] += g[1]; y[2] += 1; y[3] += 1 if g[1] else 0
+            y = pz.setdefault(ctry.get(a, 'N/D'), [0, 0, 0, 0, 0]); y[0] += g[0]; y[1] += g[1]; y[2] += 1; y[3] += 1 if g[1] else 0; y[4] += 1 if prim.get(a, '') >= L0 else 0
         for c, z in cs.items():
-            y = pz.get(c, [0, 0, 0, 0])
+            y = pz.get(c, [0, 0, 0, 0, 0])
             av = lambda v: sum(v[:CQ_PRE]) / CQ_PRE
-            paises.append([c, av(z['cot']), z['cot'][lb], av(z['ag']), z['ag'][lb], av(z['nu']), z['nu'][lb], y[1], y[0], y[3], y[2]])
+            paises.append([c, av(z['cot']), z['cot'][lb], av(z['ag']), z['ag'][lb], av(z['nu']), z['nu'][lb], y[1], y[0], y[3], y[2], y[4]])
         paises.sort(key=lambda x: -x[1])
     paisw = {}   # cotizaciones por semana completa y país
     for (a_, bb), n in agblk.items():

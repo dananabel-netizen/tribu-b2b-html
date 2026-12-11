@@ -730,7 +730,7 @@ select blk, p, count(*) n from q cross join unnest(ps) as t(p) where p <> '' gro
 """
 
 
-def build_cq(cfg_old, r, today, L0=CQ_LAUNCH, p='cq', mode='pdf', title=title, mode=mode):
+def build_cq(cfg_old, r, today, L0=CQ_LAUNCH, p='cq', mode='pdf', title='PDF de cotizaciones'):
     f, t = cq_window(today, L0)
     f0, L = date.fromisoformat(f), date.fromisoformat(L0)
     last = date.fromisoformat(t)

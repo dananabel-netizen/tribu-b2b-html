@@ -607,6 +607,7 @@ def fetch_all():
         out['cl_a'] = q('cl_a', q_cl_a(date.today()))
         out['cl_b'] = q('cl_b', q_cl_b(date.today()))
         out['cl_c'] = q('cl_c', q_cl_c(date.today()))
+        out['cl_d'] = q('cl_d', q_cl_d(date.today()))
         out['cq_b'] = q('cq_b', q_cq_b(date.today()))
         out['cq_p'] = q('cq_p', q_cq_p(date.today()))
         out['cq_c'] = q('cq_c', q_cq_c(date.today()))
@@ -901,12 +902,41 @@ FROM x GROUP BY 1,2 ORDER BY 1
 """
 
 
+def q_cl_d(today):
+    f, t = cl_window(today)
+    return f"""
+WITH lk AS (
+  SELECT DISTINCT bi.transaction_code
+  FROM data.analytics.bi_sales_fact_sales_recognition bi
+  JOIN data.lake.channels_bo_product product ON bi.origin_product_id = product.transaction_id
+  WHERE bi.partition_period >= '2026-10' AND bi.creation_date >= DATE '2026-10-01'
+    AND bi.channel IN ('hoteldo-html-classic','hoteldo-html-gold','hoteldo-html-platinum','hoteldo-html-silver')
+    AND product.payment_methods LIKE '%REMOTE%'),
+can AS (
+  SELECT transaction_code, MIN(creation_date) cd, MIN(creation_datetime) cts
+  FROM data.analytics.bi_requests_fact_cancellations
+  WHERE creation_date >= DATE '{f}' AND creation_date <= DATE '{t}' AND state = 'Finalizado' GROUP BY 1)
+SELECT CASE WHEN can.cd >= DATE '{CL_LAUNCH}' THEN 'post' ELSE 'pre' END per,
+  CASE trx.cancel_type WHEN 'TIMEOUT_CLIENT' THEN 'Timeout cliente' WHEN 'AGENCY_CANCELED' THEN 'Agency canceled' ELSE 'Otros' END grp,
+  count(*) n,
+  round(approx_percentile((to_unixtime(can.cts) - to_unixtime(r.date))/3600.0, 0.5),2) h_med,
+  count(case when (to_unixtime(can.cts) - to_unixtime(r.date))/3600.0 < 2 then 1 end) n2h
+FROM analytics.bi_transactional_fact_transactions trx
+JOIN lk ON cast(lk.transaction_code as varchar) = cast(trx.transaction_code as varchar)
+JOIN can ON cast(can.transaction_code as varchar) = cast(trx.transaction_code as varchar)
+JOIN data.lake.chewie_reservation r ON cast(r.id as varchar) = cast(trx.transaction_code as varchar) AND r.last_version = TRUE
+WHERE trx.reservation_year_month >= DATE '2026-10-01' AND trx.channel LIKE '%hoteldo-html%'
+GROUP BY 1,2
+"""
+
+
 def build_cl(cfg_old, r, today):
     f, t = cl_window(today)
     cfg = dict(cfg_old)
     cfg.update(kind='cl', title='Cancel en Link de pago', launch=CL_LAUNCH, from_=f, last=t, asof=today.isoformat(),
                days=[[str(x[0])] + [num(float(v)) if v is not None else 0 for v in x[1:]] for x in r['cl_a']],
                canc=[[str(x[0]), x[1], x[2], int(x[3])] for x in r['cl_b']],
+               tiempo=[[x[0], x[1], int(x[2]), num(float(x[3])) if x[3] is not None else 0, int(x[4])] for x in r['cl_d']],
                rec=[[str(x[0]), x[1]] + [num(float(v)) if v is not None else 0 for v in x[2:]] for x in r['cl_c']])
     return cfg
 

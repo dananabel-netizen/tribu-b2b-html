@@ -1390,6 +1390,9 @@ function renderCl(d,cfg){
   const tP=cP(),tB=cB(),agP=cP("Agency canceled"),agB=cB("Agency canceled"),toP=cP("Timeout cliente"),toB=cB("Timeout cliente");
   const rcP=rP("n"),rcB=rB("n"),rrP=rP("rb"),rrB=rB("rb"),rcfP=rP("rbc"),rcfB=rB("rbc");
   const rAgN=post.reduce((t,x)=>t+(rd[x[0]]?rd[x[0]].ag.n:0),0),rAgR=post.reduce((t,x)=>t+(rd[x[0]]?rd[x[0]].ag.rb:0),0);
+  const TM=(per,g)=>(cfg.tiempo||[]).find(x=>x[0]===per&&x[1]===g)||[per,g,0,0,0];
+  const tAgA=TM("post","Agency canceled"),tAgB=TM("pre","Agency canceled"),tToA=TM("post","Timeout cliente"),tToB=TM("pre","Timeout cliente");
+  const fh=h=>h<1?Math.round(h*60)+" min":nf(h)+" h";
   const row=(t,cards)=>`<div class="card-sub" style="margin:14px 0 6px;font-weight:700">${t}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${cards}</div>`;
   const pp=(a,b)=>(a-b>=0?"+":"")+nf(a-b)+" pp";
   $("impact").innerHTML=head+
@@ -1406,6 +1409,11 @@ function renderCl(d,cfg){
          kb("Por Agency canceled",fmtN(agP),`${pc(agP,tP)} de las cancelaciones · previo ${fmtN(agB)} (${pc(agB,tB)})`,"#ED8B08")+
          kb("Por timeout del cliente",fmtN(toP),`${pc(toP,tP)} de las cancelaciones · previo ${fmtN(toB)} (${pc(toB,tB)})`,"#64748B")+
          kb("% de reservas con link generadas que se cancelan",pc(sumP(6),sumP(7)),`previo ${pc(sumB(6),sumB(7))}`,"#64748B"))+
+       row("Cuánto tarda en cancelarse (desde que se generó la reserva)",
+         kb("Agency canceled: mediana",fh(tAgA[3]),`previo ${fh(tAgB[3])}`,"#ED8B08")+
+         kb("Agency canceled: canceladas en menos de 2 h",pc(tAgA[4],tAgA[2]),`previo ${pc(tAgB[4],tAgB[2])} · ${fmtN(tAgA[4])} de ${fmtN(tAgA[2])}`,"#ED8B08")+
+         kb("Timeout cliente: mediana",fh(tToA[3]),`previo ${fh(tToB[3])}`,"#64748B")+
+         kb("Timeout cliente: canceladas en menos de 2 h",pc(tToA[4],tToA[2]),`previo ${pc(tToB[4],tToB[2])}`,"#64748B"))+
        row("Cancelado y recompra el mismo día (misma agencia, mismo tipo de producto, con link)",
          kb("Productos cancelados el mismo día",fmtN(rcP),`previo ${fmtN(rcB)} (${dl(rcP,rcB)})`,"#64748B")+
          kb("Con recompra",pc(rrP,rcP),`previo ${pc(rrB,rcB)} · ${fmtN(rrP)} de ${fmtN(rcP)}`,"#ED8B08")+
@@ -1418,7 +1426,8 @@ function renderCl(d,cfg){
    sec(3,"Motivos de cancelación","Cómo se reparten las cancelaciones de link por semana",
      card("Mix de motivos por semana","Cada barra = 100% de las cancelaciones de reservas con link de la semana · la última semana es parcial",cv("cClM",280)+tbl(["Semana","Total","Motivos"],"clMt")))+
    sec(4,"Recompra el mismo día","¿Si cancelan, vuelven a comprar el mismo producto con link?",
-     card("Productos cancelados el mismo día y recompra","Barras = productos con link cancelados el mismo día que se generaron · línea = % con recompra de la misma agencia, mismo tipo de producto y mismo día",cv("cClR",260)+tbl(["Día","Cancelados","Con recompra","% recompra","Recompra confirmada"],"clRt")));
+     card("Productos cancelados el mismo día y recompra","Barras = productos con link cancelados el mismo día que se generaron · línea = % con recompra de la misma agencia, mismo tipo de producto y mismo día",cv("cClR",260)+tbl(["Día","Cancelados","Con recompra","% recompra","Recompra confirmada"],"clRt"))+
+     card("Recompra según el motivo de cancelación","Antes (todos los días previos) contra después de la prendida",`<table class="stbl"><thead><tr><th>Motivo</th><th class="num">Cancelados antes</th><th class="num">% recompra antes</th><th class="num">Cancelados después</th><th class="num">% recompra después</th><th class="num">% recompra confirmada después</th></tr></thead><tbody id="clMo"></tbody></table>`));
   $("impBack").onclick=()=>setPage("lista");
   $("impact").querySelectorAll(".sec-nav a").forEach(a=>a.onclick=()=>$(a.dataset.t).scrollIntoView({behavior:"smooth",block:"start"}));
   const all=days.map(x=>x[0]),lbl=all.map(x=>DN[wd(x)]+" "+fdate(x)+(isP(x)?" ●":""));
@@ -1443,6 +1452,8 @@ function renderCl(d,cfg){
   const rn=all.map(x=>rg(x,"n")),rpc=all.map(x=>rg(x,"n")?+(rg(x,"rb")/rg(x,"n")*100).toFixed(1):null);
   chart("cClR",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Cancelados el mismo día",data:rn,backgroundColor:col,borderRadius:3,yAxisID:"y",order:1},{type:"line",label:"% con recompra",data:rpc,borderColor:"#0F1834",backgroundColor:"#0F1834",borderWidth:2.5,pointRadius:3,tension:.25,yAxisID:"y1",order:0}]},
     options:lo({y:{beginAtZero:true,grid,ticks:{callback:v=>fmtN(v)}},y1:{position:"right",beginAtZero:true,grid:{display:false},ticks:{callback:v=>v+"%"}},x:xs},true)});
+  const RM={};cfg.rec.forEach(([dd,m,n,gb,rb,rbc])=>{const g=GR(m),k=(isP(dd)?"p":"a");const z=RM[g]=RM[g]||{an:0,arb:0,pn:0,prb:0,prc:0};if(k==="a"){z.an+=n;z.arb+=rb;}else{z.pn+=n;z.prb+=rb;z.prc+=rbc;}});
+  $("clMo").innerHTML=G.map(g=>{const z=RM[g]||{an:0,arb:0,pn:0,prb:0,prc:0};return `<tr><td>${g}</td><td class="num">${fmtN(z.an)}</td><td class="num">${pc(z.arb,z.an)}</td><td class="num">${fmtN(z.pn)}</td><td class="num">${pc(z.prb,z.pn)}</td><td class="num">${pc(z.prc,z.pn)}</td></tr>`;}).join("");
   $("clRt").innerHTML=all.map(x=>`<tr><td>${DN[wd(x)]} ${fdate(x)}${isP(x)?" ●":""}</td><td class="num">${fmtN(rg(x,"n"))}</td><td class="num">${fmtN(rg(x,"rb"))}</td><td class="num">${pc(rg(x,"rb"),rg(x,"n"))}</td><td class="num">${pc(rg(x,"rbc"),rg(x,"n"))}</td></tr>`).join("");
 }
 function renderGv(d,cfg){

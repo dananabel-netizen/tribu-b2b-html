@@ -898,6 +898,7 @@ function renderImpact(){
   if(cfg&&cfg.kind==="gv"){renderGv(d,cfg);return;}
   if(cfg&&cfg.kind==="pp"){renderPp(d,cfg);return;}
   if(cfg&&cfg.kind==="cq"){renderCq(d,cfg);return;}
+  if(cfg&&cfg.kind==="cl"){renderCl(d,cfg);return;}
   const head=`<div class="imp-hdr one"><div class="imp-line"><span class="imp-eye">Impacto de iniciativa</span><h2>${d.name}</h2>
     <span class="imp-meta">Prendida el <b>${da}/${mo}/${y}</b>${cfg?` · datos al ${fdate(cfg.asof)} (hoy parcial)`:""}</span>
     <span class="tags">${d.countries.map(c=>`<span class="tag">${flag(c)} ${CN[c]||c}</span>`).join("")}${d.cat!=="Sin categoría"?`<span class="tag cat" style="background:${catCol(d.cat)}22;color:${catCol(d.cat)}">${d.cat}</span>`:""}</span></div>
@@ -1346,6 +1347,103 @@ function renderCq(d,cfg){
   chart("cCqN",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Cotizaciones",data:B.map(x=>x[1]),backgroundColor:colB,borderRadius:4},ln("Promedio previo",B.map(()=>aN),"#0F1834",1)]},options:lo(ax(v=>fmtN(v)))});
   chart("cCqA",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Agencias cotizadoras",data:B.map(x=>x[2]),backgroundColor:colB,borderRadius:4,yAxisID:"y",order:1},ln("Cotizaciones por agencia",B.map(x=>+(x[1]/x[2]).toFixed(2)),"#0F1834",0,{yAxisID:"y1",order:0})]},
     options:lo({y:{beginAtZero:true,grid,ticks:{callback:v=>fmtN(v)}},y1:{position:"right",beginAtZero:false,grid:{display:false},ticks:{callback:v=>nf(v,1)}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true}}})});
+}
+function renderCl(d,cfg){
+  const pf=v=>(v>=0?"+":"")+v.toFixed(1).replace(".",",")+"%";
+  const pc=(a,n)=>n?(a/n*100).toFixed(1).replace(".",",")+"%":"-";
+  const nf=(v,k)=>v.toFixed(k==null?1:k).replace(".",",");
+  const grid={color:"rgba(100,116,139,.15)",borderDash:[4,4]},tt={backgroundColor:"#0F1834",padding:10,cornerRadius:8};
+  const kb=(l,v,sub,c)=>`<div style="background:var(--panel2);border-radius:10px;padding:10px 12px;${c?"border-left:4px solid "+c:""}"><div class="kpi-lbl">${l}</div><div class="kpi-val" style="font-size:20px">${v}</div><div class="kpi-sub" style="font-size:11px;color:var(--mut)">${sub}</div></div>`;
+  const sec=(i,t,p,body)=>`<section class="imp-sec" id="isec${i}"><div class="sec-h"><span class="sec-n">${i}</span><div><h3>${t}</h3><p>${p}</p></div></div>${body}</section>`;
+  const card=(t,sub,body)=>`<div class="card"><div class="card-hdr"><div><div class="card-title">${t}</div><div class="card-sub">${sub||""}</div></div></div>${body}</div>`;
+  const cv=(id,h)=>`<div class="ch" style="height:${h||260}px"><canvas id="${id}"></canvas></div>`;
+  const meth=t=>`<details class="meth"><summary>Cómo se calcula</summary><div class="card-sub" style="margin-top:6px">${t}</div></details>`;
+  const tbl=(h,id)=>`<details class="meth"><summary>Ver tabla</summary><table class="stbl"><thead><tr>${h.map((x,i)=>`<th${i?' class="num"':""}>${x}</th>`).join("")}</tr></thead><tbody id="${id}"></tbody></table></details>`;
+  const addD=(dd,n)=>iso(new Date(new Date(dd+"T00:00:00Z").getTime()+n*864e5));
+  const wd=dd=>new Date(dd+"T00:00:00Z").getUTCDay();
+  const DN=["dom","lun","mar","mié","jue","vie","sáb"];
+  const L=cfg.launch,days=cfg.days,isP=x=>x>=L;
+  const post=days.filter(x=>isP(x[0])),pre=days.filter(x=>!isP(x[0]));
+  const head=`<div class="imp-hdr one"><div class="imp-line"><span class="imp-eye">Impacto de iniciativa</span><h2>${cfg.title}</h2>
+    <span class="imp-meta">Prendida el <b>${fdate(L)}</b> en todos los mercados y canales · datos al ${fdate(cfg.last)} (hoy parcial) · <b>preliminar</b></span></div>
+    <button class="btn-back" id="impBack">← Volver a iniciativas</button></div>`;
+  if(!post.length){$("impact").innerHTML=head+`<div class="card"><div class="card-sub">Todavía no hay días completos después de la prendida.</div></div>`;$("impBack").onclick=()=>setPage("lista");return;}
+  // línea de base: promedio del mismo día de la semana en las semanas previas
+  const bw={};pre.forEach(x=>{(bw[wd(x[0])]=bw[wd(x[0])]||[]).push(x);});
+  const base=(dd,i)=>{const a=bw[wd(dd)]||[];return a.length?a.reduce((t,x)=>t+x[i],0)/a.length:0;};
+  const sumP=i=>post.reduce((t,x)=>t+x[i],0),sumB=i=>post.reduce((t,x)=>t+base(x[0],i),0);
+  const dl=(a,b)=>b?pf((a/b-1)*100):"-";
+  const NPW=Math.round(pre.length/7);
+  // cancelaciones agrupadas por motivo
+  const GR=m=>m==="TIMEOUT_CLIENT"?"Timeout cliente":m==="AGENCY_CANCELED"?"Agency canceled":"Otros";
+  const cd={};cfg.canc.forEach(([dd,m,by,n])=>{const z=cd[dd]=cd[dd]||{"Timeout cliente":0,"Agency canceled":0,"Otros":0};z[GR(m)]+=n;});
+  const cT=(dd,g)=>{const z=cd[dd];return z?(g?z[g]:z["Timeout cliente"]+z["Agency canceled"]+z["Otros"]):0;};
+  const cBase=(dd,g)=>{const a=bw[wd(dd)]||[];return a.length?a.reduce((t,x)=>t+cT(x[0],g),0)/a.length:0;};
+  const cP=g=>post.reduce((t,x)=>t+cT(x[0],g),0),cB=g=>post.reduce((t,x)=>t+cBase(x[0],g),0);
+  // recompra mismo día
+  const rd={};cfg.rec.forEach(([dd,m,n,gb,rb,rbc])=>{const z=rd[dd]=rd[dd]||{n:0,rb:0,rbc:0,ag:{n:0,rb:0}};z.n+=n;z.rb+=rb;z.rbc+=rbc;if(m==="AGENCY_CANCELED"){z.ag.n+=n;z.ag.rb+=rb;}});
+  const rg=(dd,k)=>(rd[dd]?rd[dd][k]:0);
+  const rP=k=>post.reduce((t,x)=>t+rg(x[0],k),0),rB=k=>post.reduce((t,x)=>{const a=bw[wd(x[0])]||[];return t+(a.length?a.reduce((s,y)=>s+rg(y[0],k),0)/a.length:0);},0);
+  const preD=`vs ${NPW} semanas previas (mismo día de la semana)`;
+  const shP=sumP(3)/sumP(1)*100,shB=sumB(3)/sumB(1)*100;
+  const aP=sumP(8)/post.length,aB=sumB(8)/post.length;
+  const tP=cP(),tB=cB(),agP=cP("Agency canceled"),agB=cB("Agency canceled"),toP=cP("Timeout cliente"),toB=cB("Timeout cliente");
+  const rcP=rP("n"),rcB=rB("n"),rrP=rP("rb"),rrB=rB("rb"),rcfP=rP("rbc"),rcfB=rB("rbc");
+  const rAgN=post.reduce((t,x)=>t+(rd[x[0]]?rd[x[0]].ag.n:0),0),rAgR=post.reduce((t,x)=>t+(rd[x[0]]?rd[x[0]].ag.rb:0),0);
+  const row=(t,cards)=>`<div class="card-sub" style="margin:14px 0 6px;font-weight:700">${t}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${cards}</div>`;
+  const pp=(a,b)=>(a-b>=0?"+":"")+nf(a-b)+" pp";
+  $("impact").innerHTML=head+
+   `<div class="sec-nav">${[["isec1","1 · Key Metrics"],["isec2","2 · Evolución diaria"],["isec3","3 · Motivos de cancelación"],["isec4","4 · Recompra el mismo día"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
+   sec(1,"Key Metrics","Del "+fdate(post[0][0])+" al "+fdate(post[post.length-1][0])+` (${post.length} días) ${preD}`,
+     card("Link de pago y cancelaciones","Reservas con link de pago (medio de pago REMOTE) en el canal HTML",
+       row("Ventas con link",
+         kb("Share de link (órdenes confirmadas)",nf(shP)+"%",`previo ${nf(shB)}% (${pp(shP,shB)})`,"#ED8B08")+
+         kb("Órdenes confirmadas con link",fmtN(sumP(3)),`previo ${fmtN(sumB(3))} (${dl(sumP(3),sumB(3))})`,"#64748B")+
+         kb("GB confirmado con link",fmtN(sumP(4)),`previo ${fmtN(sumB(4))} (${dl(sumP(4),sumB(4))})`,"#64748B")+
+         kb("Agencias compradoras con link por día",fmtN(aP),`previo ${fmtN(aB)} (${dl(aP,aB)})`,"#64748B"))+
+       row("Cancelaciones de reservas con link",
+         kb("Reservas con link canceladas",fmtN(tP),`previo ${fmtN(tB)} (${dl(tP,tB)})`,"#64748B")+
+         kb("Por Agency canceled",fmtN(agP),`${pc(agP,tP)} de las cancelaciones · previo ${fmtN(agB)} (${pc(agB,tB)})`,"#ED8B08")+
+         kb("Por timeout del cliente",fmtN(toP),`${pc(toP,tP)} de las cancelaciones · previo ${fmtN(toB)} (${pc(toB,tB)})`,"#64748B")+
+         kb("% de reservas con link generadas que se cancelan",pc(sumP(6),sumP(7)),`previo ${pc(sumB(6),sumB(7))}`,"#64748B"))+
+       row("Cancelado y recompra el mismo día (misma agencia, mismo tipo de producto, con link)",
+         kb("Productos cancelados el mismo día",fmtN(rcP),`previo ${fmtN(rcB)} (${dl(rcP,rcB)})`,"#64748B")+
+         kb("Con recompra",pc(rrP,rcP),`previo ${pc(rrB,rcB)} · ${fmtN(rrP)} de ${fmtN(rcP)}`,"#ED8B08")+
+         kb("Con recompra confirmada",pc(rcfP,rcP),`previo ${pc(rcfB,rcB)}`,"#ED8B08")+
+         kb("Recompra si cancela la agencia",pc(rAgR,rAgN),`${fmtN(rAgR)} de ${fmtN(rAgN)} cancelados por Agency canceled`,"#ED8B08"))+
+       meth(`Link de pago = reserva cuyo producto tiene medio de pago REMOTE (igual que las otras tabs de link de pago), canal HTML (classic, silver, gold y platinum). El "previo" es el promedio del mismo día de la semana en las ${NPW} semanas anteriores a la prendida (${fdate(cfg.from_)} al ${fdate(addD(L,-1))}), sumado sobre los mismos días de la semana que los días de después. Cancelaciones por fecha de cancelación; "Agency canceled" es la cancelación hecha por la agencia desde Mis ventas, "Timeout cliente" es la que vence sola. Recompra = otra reserva con link de la misma agencia, mismo tipo de producto y mismo día, generada después de la cancelada.`)))+
+   sec(2,"Evolución diaria","Día a día, antes y después de la prendida",
+     card("Share de link de pago","Órdenes confirmadas con link sobre el total de órdenes confirmadas · gris = antes, naranja = después",cv("cClS",240))+
+     card("Cancelaciones de reservas con link por día","Por motivo · ● = después de la prendida",cv("cClC",260)))+
+   sec(3,"Motivos de cancelación","Cómo se reparten las cancelaciones de link por semana",
+     card("Mix de motivos por semana","Cada barra = 100% de las cancelaciones de reservas con link de la semana · la última semana es parcial",cv("cClM",280)+tbl(["Semana","Total","Motivos"],"clMt")))+
+   sec(4,"Recompra el mismo día","¿Si cancelan, vuelven a comprar el mismo producto con link?",
+     card("Productos cancelados el mismo día y recompra","Barras = productos con link cancelados el mismo día que se generaron · línea = % con recompra de la misma agencia, mismo tipo de producto y mismo día",cv("cClR",260)+tbl(["Día","Cancelados","Con recompra","% recompra","Recompra confirmada"],"clRt")));
+  $("impBack").onclick=()=>setPage("lista");
+  $("impact").querySelectorAll(".sec-nav a").forEach(a=>a.onclick=()=>$(a.dataset.t).scrollIntoView({behavior:"smooth",block:"start"}));
+  const all=days.map(x=>x[0]),lbl=all.map(x=>DN[wd(x)]+" "+fdate(x)+(isP(x)?" ●":""));
+  const col=all.map(x=>isP(x)?"#ED8B08":"#94A3B8");
+  const lo=(sc,leg)=>({...baseOpts,plugins:{legend:{display:!!leg,position:"bottom",labels:{boxWidth:10,boxHeight:10,usePointStyle:true,font:{size:11}}},tooltip:{...tt},vlabels:{on:false},stacklabels:{on:false}},interaction:{mode:"index",intersect:false},scales:sc});
+  const xs={grid:{display:false},ticks:{maxRotation:60,autoSkip:true,font:{size:10}}};
+  chart("cClS",{type:"bar",data:{labels:lbl,datasets:[{label:"Share de link (%)",data:days.map(x=>+(x[3]/x[1]*100).toFixed(1)),backgroundColor:col,borderRadius:3}]},options:lo({y:{beginAtZero:true,grid,ticks:{callback:v=>v+"%"}},x:xs},false)});
+  const G=["Timeout cliente","Agency canceled","Otros"],GC=["#0F1834","#ED8B08","#94A3B8"];
+  chart("cClC",{type:"bar",data:{labels:lbl,datasets:G.map((g,i)=>({label:g,data:all.map(x=>cT(x,g)),backgroundColor:GC[i],borderWidth:0}))},options:lo({y:{stacked:true,beginAtZero:true,grid,ticks:{callback:v=>fmtN(v)}},x:{...xs,stacked:true}},true)});
+  // mix semanal por motivo
+  const wk={},mots={};cfg.canc.forEach(([dd,m,by,n])=>{const b=Math.floor((new Date(dd+"T00:00:00Z")-new Date(cfg.from_+"T00:00:00Z"))/864e5/7);(wk[b]=wk[b]||{})[m]=(wk[b][m]||0)+n;mots[m]=(mots[m]||0)+n;});
+  const MS=Object.keys(mots).sort((a,b)=>mots[b]-mots[a]),top=MS.slice(0,5),WK=Object.keys(wk).map(Number).sort((a,b)=>a-b);
+  const wl=WK.map(b=>"Sem "+fdate(addD(cfg.from_,7*b))+(addD(cfg.from_,7*b)>=L?" ●":""));
+  const ser=top.map(m=>WK.map(b=>wk[b][m]||0));ser.push(WK.map(b=>MS.filter(m=>!top.includes(m)).reduce((t,m)=>t+(wk[b][m]||0),0)));
+  const nm=top.concat(["Otros"]),tot=WK.map((_,i)=>ser.reduce((t,s)=>t+s[i],0));
+  const PAL=["#0F1834","#ED8B08","#64748B","#059669","#7C3AED","#CBD5E1"];
+  const mixl={id:"mixl",afterDatasetsDraw(c){const x=c.ctx;x.save();x.font="600 10px Rubik, sans-serif";x.textAlign="center";x.textBaseline="middle";c.data.datasets.forEach((ds,di)=>c.getDatasetMeta(di).data.forEach((b,i)=>{const v=ds.data[i];if(v<3.5||Math.abs(b.base-b.y)<12)return;x.fillStyle=di===5?"#334155":"#fff";x.fillText(nf(v,0)+"%",b.x,(b.y+b.base)/2);}));x.restore();}};
+  chart("cClM",{plugins:[mixl],type:"bar",data:{labels:wl,datasets:ser.map((v,k)=>({label:nm[k],data:v.map((x,i)=>tot[i]?+(x/tot[i]*100).toFixed(1):0),backgroundColor:PAL[k],borderWidth:0}))},
+    options:{...lo({x:{stacked:true,grid:{display:false}},y:{stacked:true,max:100,grid,ticks:{callback:v=>v+"%"}}},true),plugins:{legend:{display:true,position:"bottom",labels:{boxWidth:10,boxHeight:10,usePointStyle:true,font:{size:11}}},tooltip:{...tt,callbacks:{label:c=>c.dataset.label+": "+nf(c.parsed.y)+"%"}},vlabels:{on:false},stacklabels:{on:false}}}});
+  $("clMt").innerHTML=WK.map((b,i)=>`<tr><td>${wl[i]}</td><td class="num">${fmtN(tot[i])}</td><td class="num">${nm.map((m,k)=>m+" "+fmtN(ser[k][i])).join(" · ")}</td></tr>`).join("");
+  // recompra
+  const rn=all.map(x=>rg(x,"n")),rpc=all.map(x=>rg(x,"n")?+(rg(x,"rb")/rg(x,"n")*100).toFixed(1):null);
+  chart("cClR",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Cancelados el mismo día",data:rn,backgroundColor:col,borderRadius:3,yAxisID:"y",order:1},{type:"line",label:"% con recompra",data:rpc,borderColor:"#0F1834",backgroundColor:"#0F1834",borderWidth:2.5,pointRadius:3,tension:.25,yAxisID:"y1",order:0}]},
+    options:lo({y:{beginAtZero:true,grid,ticks:{callback:v=>fmtN(v)}},y1:{position:"right",beginAtZero:true,grid:{display:false},ticks:{callback:v=>v+"%"}},x:xs},true)});
+  $("clRt").innerHTML=all.map(x=>`<tr><td>${DN[wd(x)]} ${fdate(x)}${isP(x)?" ●":""}</td><td class="num">${fmtN(rg(x,"n"))}</td><td class="num">${fmtN(rg(x,"rb"))}</td><td class="num">${pc(rg(x,"rb"),rg(x,"n"))}</td><td class="num">${pc(rg(x,"rbc"),rg(x,"n"))}</td></tr>`).join("");
 }
 function renderGv(d,cfg){
   const C=cfg.countries;

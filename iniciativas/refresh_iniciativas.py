@@ -604,6 +604,9 @@ def fetch_all():
         out['hdo_daily'] = q('hdo_daily', Q_HDO_DAILY)
         out['gv_daily'] = q('gv_daily', Q_GV_DAILY)
         out['cq_a'] = q('cq_a', q_cq_a(date.today()))
+        out['cl_a'] = q('cl_a', q_cl_a(date.today()))
+        out['cl_b'] = q('cl_b', q_cl_b(date.today()))
+        out['cl_c'] = q('cl_c', q_cl_c(date.today()))
         out['cq_b'] = q('cq_b', q_cq_b(date.today()))
         out['cq_p'] = q('cq_p', q_cq_p(date.today()))
         out['cq_c'] = q('cq_c', q_cq_c(date.today()))
@@ -816,6 +819,98 @@ def build_cq(cfg_old, r, today, L0=CQ_LAUNCH, p='cq', mode='pdf', title='PDF de 
     return cfg
 
 
+# ---- Cancel en Link de pago (prendida 2026-12-11): link = payment_methods LIKE '%REMOTE%'; 4 semanas previas (mismo día de la semana) vs días posteriores ----
+CL_LAUNCH = '2026-12-11'
+
+
+def cl_window(today):
+    return (date.fromisoformat(CL_LAUNCH) - timedelta(days=28)).isoformat(), (today - timedelta(days=1)).isoformat()
+
+
+def q_cl_a(today):
+    f, t = cl_window(today)
+    return f"""
+WITH base AS (
+  SELECT bi.creation_date dia, bi.transaction_code, bi.transaction_status st, bi.gb, upper(bi.agency_code) ag,
+         CASE WHEN product.payment_methods LIKE '%REMOTE%' THEN 1 ELSE 0 END es_link
+  FROM data.analytics.bi_sales_fact_sales_recognition bi
+  LEFT JOIN data.lake.channels_bo_product product ON bi.origin_product_id = product.transaction_id
+  WHERE bi.partition_period >= '2026-11' AND bi.creation_date >= DATE '{f}' AND bi.creation_date <= DATE '{t}'
+    AND bi.channel IN ('hoteldo-html-classic','hoteldo-html-gold','hoteldo-html-platinum','hoteldo-html-silver'))
+SELECT cast(dia as varchar) d,
+ COUNT(DISTINCT CASE WHEN st='Confirmado' THEN transaction_code END) oc,
+ round(SUM(CASE WHEN st='Confirmado' THEN gb END)) gc,
+ COUNT(DISTINCT CASE WHEN es_link=1 AND st='Confirmado' THEN transaction_code END) lc,
+ round(SUM(CASE WHEN es_link=1 AND st='Confirmado' THEN gb END)) lgc,
+ COUNT(DISTINCT CASE WHEN es_link=1 AND st='Activo' THEN transaction_code END) la,
+ COUNT(DISTINCT CASE WHEN es_link=1 AND st='Cancelado' THEN transaction_code END) lx,
+ COUNT(DISTINCT CASE WHEN es_link=1 THEN transaction_code END) lg,
+ COUNT(DISTINCT CASE WHEN es_link=1 AND st='Confirmado' THEN ag END) lag
+FROM base GROUP BY 1 ORDER BY 1
+"""
+
+
+def q_cl_b(today):
+    f, t = cl_window(today)
+    return f"""
+WITH lk AS (
+  SELECT DISTINCT bi.transaction_code
+  FROM data.analytics.bi_sales_fact_sales_recognition bi
+  JOIN data.lake.channels_bo_product product ON bi.origin_product_id = product.transaction_id
+  WHERE bi.partition_period >= '2026-10' AND bi.creation_date >= DATE '2026-10-01'
+    AND bi.channel IN ('hoteldo-html-classic','hoteldo-html-gold','hoteldo-html-platinum','hoteldo-html-silver')
+    AND product.payment_methods LIKE '%REMOTE%'),
+can AS (
+  SELECT transaction_code, MIN(creation_date) cd, MIN_BY(created_by, creation_datetime) cby
+  FROM data.analytics.bi_requests_fact_cancellations
+  WHERE creation_date >= DATE '{f}' AND creation_date <= DATE '{t}' AND state = 'Finalizado' GROUP BY 1)
+SELECT cast(can.cd as varchar) d, COALESCE(trx.cancel_type,'SIN_MOTIVO') mot, can.cby, COUNT(DISTINCT trx.transaction_code) n
+FROM analytics.bi_transactional_fact_transactions trx
+JOIN lk ON cast(lk.transaction_code as varchar) = cast(trx.transaction_code as varchar)
+JOIN can ON cast(can.transaction_code as varchar) = cast(trx.transaction_code as varchar)
+WHERE trx.reservation_year_month >= DATE '2026-10-01' AND trx.channel LIKE '%hoteldo-html%'
+GROUP BY 1,2,3 ORDER BY 1
+"""
+
+
+def q_cl_c(today):
+    f, t = cl_window(today)
+    return f"""
+WITH canc AS (
+  SELECT product_id, MIN(creation_date) cancel_date, MIN_BY(creation_reason, creation_datetime) cancel_reason
+  FROM data.analytics.bi_requests_fact_cancellations
+  WHERE creation_date >= DATE '{f}' AND creation_date <= DATE '{t}' AND state = 'Finalizado' GROUP BY 1),
+link AS (
+  SELECT bi.product_id, bi.transaction_code, UPPER(bi.agency_code) ag, bi.creation_date, bi.transaction_status st, bi.gb, bi.product, r.date reserva_ts
+  FROM data.analytics.bi_sales_fact_sales_recognition bi
+  JOIN data.lake.channels_bo_product product ON bi.origin_product_id = product.transaction_id
+  JOIN data.lake.chewie_reservation r ON bi.transaction_code = CAST(r.id AS BIGINT) AND r.last_version = TRUE
+  WHERE bi.partition_period >= '2026-11' AND bi.creation_date >= DATE '{f}' AND bi.creation_date <= DATE '{t}'
+    AND bi.channel IN ('hoteldo-html-classic','hoteldo-html-gold','hoteldo-html-platinum','hoteldo-html-silver')
+    AND product.payment_methods LIKE '%REMOTE%'),
+x AS (
+  SELECT c.creation_date dia, c.product_id, c.gb, can.cancel_reason,
+         COUNT(DISTINCT n.transaction_code) rb, COUNT(DISTINCT CASE WHEN n.st='Confirmado' THEN n.transaction_code END) rbc
+  FROM link c JOIN canc can ON can.product_id = c.product_id AND can.cancel_date = c.creation_date
+  LEFT JOIN link n ON n.ag = c.ag AND n.product = c.product AND n.creation_date = c.creation_date
+    AND n.transaction_code <> c.transaction_code AND n.reserva_ts > c.reserva_ts
+  WHERE c.st = 'Cancelado' GROUP BY 1,2,3,4)
+SELECT cast(dia as varchar) d, COALESCE(cancel_reason,'SIN') mot, count(*) n, round(sum(gb)) gb,
+  count(case when rb>0 then 1 end) rb, count(case when rbc>0 then 1 end) rbc
+FROM x GROUP BY 1,2 ORDER BY 1
+"""
+
+
+def build_cl(cfg_old, r, today):
+    f, t = cl_window(today)
+    cfg = dict(cfg_old)
+    cfg.update(kind='cl', title='Cancel en Link de pago', launch=CL_LAUNCH, from_=f, last=t, asof=today.isoformat(),
+               days=[[str(x[0])] + [num(float(v)) if v is not None else 0 for v in x[1:]] for x in r['cl_a']],
+               canc=[[str(x[0]), x[1], x[2], int(x[3])] for x in r['cl_b']],
+               rec=[[str(x[0]), x[1]] + [num(float(v)) if v is not None else 0 for v in x[2:]] for x in r['cl_c']])
+    return cfg
+
+
 def build_hdo(cfg_old, r, today):
     # daily: [fecha, país, reservas HDO pay, GB HDO pay, reservas HTML, GB HTML]
     daily = [[row[0], row[1]] + [num(float(x)) if x is not None else 0 for x in row[2:]] for row in r['hdo_daily']]   # algunos decimales llegan como texto
@@ -874,6 +969,8 @@ def main():
     cfgs['pp'] = build_pp(cfgs.get('pp', {}), r, today)
     cfgs['cq'] = build_cq(cfgs.get('cq', {}), r, today)
     data['impact']['map']['PDF de cotizaciones|2026-12-02'] = 'cq'
+    cfgs['cl'] = build_cl(cfgs.get('cl', {}), r, today)
+    data['impact']['map']['Cancel en Link de pago|2026-12-11'] = 'cl'
     cfgs['pz'] = build_cq(cfgs.get('pz', {}), r, today, PZ_LAUNCH, 'pz', 'pers', 'Personalización de cotizaciones')
     data['impact']['map']['Personalización de cotizaciones|2026-12-03'] = 'pz'
     data['impact']['map']['Promesa de pago en otros productos|2026-10-13'] = 'pp'

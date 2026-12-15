@@ -1409,21 +1409,11 @@ function renderCl(d,cfg){
          kb("Por Agency canceled",fmtN(agP),`${pc(agP,tP)} de las cancelaciones · previo ${fmtN(agB)} (${pc(agB,tB)})`,"#ED8B08")+
          kb("Por timeout del cliente",fmtN(toP),`${pc(toP,tP)} de las cancelaciones · previo ${fmtN(toB)} (${pc(toB,tB)})`,"#64748B")+
          kb("% de reservas con link generadas que se cancelan",pc(sumP(6),sumP(7)),`previo ${pc(sumB(6),sumB(7))}`,"#64748B"))+
-       row("Cuánto tarda en cancelarse (desde que se generó la reserva)",
-         kb("Agency canceled: mediana",fh(tAgA[3]),`previo ${fh(tAgB[3])}`,"#ED8B08")+
-         kb("Agency canceled: canceladas en menos de 2 h",pc(tAgA[4],tAgA[2]),`previo ${pc(tAgB[4],tAgB[2])} · ${fmtN(tAgA[4])} de ${fmtN(tAgA[2])}`,"#ED8B08")+
-         kb("Timeout cliente: mediana",fh(tToA[3]),`previo ${fh(tToB[3])}`,"#64748B")+
-         kb("Timeout cliente: canceladas en menos de 2 h",pc(tToA[4],tToA[2]),`previo ${pc(tToB[4],tToB[2])}`,"#64748B"))+
-       row("Agencias que cancelaron una reserva con link y qué hicieron después (el mismo día)",
-         kb("Agencias que cancelaron",fmtN(rcP),`previo ${fmtN(rcB)} (${dl(rcP,rcB)})`,"#64748B")+
-         kb("Volvieron a reservar lo mismo",pc(rrP,rcP),`${fmtN(rrP)} de ${fmtN(rcP)} · previo ${pc(rrB,rcB)}`,"#ED8B08")+
-         kb("Y esa reserva se confirmó",pc(rcfP,rcP),`${fmtN(rcfP)} de ${fmtN(rcP)} · previo ${pc(rcfB,rcB)}`,"#ED8B08")+
-         kb("No volvieron a reservar",pc(rcP-rrP,rcP),`posible venta perdida · previo ${pc(rcB-rrB,rcB)}`,"#DC2626"))+
-       row("Lo mismo, solo cuando la cancelación la hizo la agencia (lo que habilita la iniciativa)",
-         kb("Agencias que cancelaron",fmtN(raP),`previo ${fmtN(raB)} (${dl(raP,raB)})`,"#64748B")+
-         kb("Volvieron a reservar lo mismo",pc(rarP,raP),`${fmtN(rarP)} de ${fmtN(raP)} · previo ${pc(rarB,raB)}`,"#ED8B08")+
-         kb("Y esa reserva se confirmó",pc(racP,raP),`${fmtN(racP)} de ${fmtN(raP)} · previo ${pc(racB,raB)}`,"#ED8B08")+
-         kb("No volvieron a reservar",pc(raP-rarP,raP),`posible venta perdida · previo ${pc(raB-rarB,raB)}`,"#DC2626"))+
+       row("Cuando la agencia cancela una reserva con link: ¿vuelve a reservar lo mismo ese día?",
+         kb("Agencias que cancelaron una reserva con link",fmtN(raP),`previo ${fmtN(raB)} (${dl(raP,raB)})`,"#64748B")+
+         kb("De esas, volvieron a reservar lo mismo",pc(rarP,raP),`${fmtN(rarP)} de ${fmtN(raP)} · previo ${pc(rarB,raB)}`,"#ED8B08")+
+         kb("De esas, la nueva reserva se pagó",pc(racP,raP),`${fmtN(racP)} de ${fmtN(raP)} · previo ${pc(racB,raB)}`,"#ED8B08")+
+         kb("De esas, no volvieron a reservar",pc(raP-rarP,raP),`posible venta perdida · previo ${pc(raB-rarB,raB)}`,"#DC2626"))+
        meth(`Link de pago = reserva cuyo producto tiene medio de pago REMOTE (igual que las otras tabs de link de pago), canal HTML (classic, silver, gold y platinum). El "previo" es el promedio del mismo día de la semana en las ${NPW} semanas anteriores a la prendida (${fdate(cfg.from_)} al ${fdate(addD(L,-1))}), sumado sobre los mismos días de la semana que los días de después. Cancelaciones por fecha de cancelación; "Agency canceled" es la cancelación hecha por la agencia desde Mis ventas, "Timeout cliente" es la que vence sola. Agencias que cancelaron = casos agencia + tipo de producto + día en que se generó y canceló una reserva con link. "Volvió a reservar" = esa agencia generó otra reserva con link del mismo tipo de producto ese mismo día, después de cancelar (así no se cuentan los otros productos del mismo carrito). Las reservas con link no incluyen paquetes (vuelo + hotel); los carritos son alrededor del 12%.`)))+
    sec(2,"Evolución diaria","Día a día, antes y después de la prendida",
      card("Share de link de pago","Órdenes confirmadas con link sobre el total de órdenes confirmadas · gris = antes, naranja = después",cv("cClS",240))+
@@ -1431,12 +1421,17 @@ function renderCl(d,cfg){
    sec(3,"Motivos de cancelación","Cómo se reparten las cancelaciones de link por semana",
      card("Mix de motivos por semana","Cada barra = 100% de las cancelaciones de reservas con link de la semana · la última semana es parcial",cv("cClM",280)+tbl(["Semana","Total","Motivos"],"clMt")))+
    sec(4,"Recompra: ¿vuelven a reservar?","Cuando una agencia cancela una reserva con link, ¿vuelve a reservar lo mismo o se pierde la venta?",
-     card("Cómo leer esta sección","Explicación paso a paso",`<div style="font-size:13px;line-height:1.55;color:var(--text)">
-       <p style="margin:0 0 8px"><b>La pregunta:</b> una agencia genera una reserva con link de pago y la cancela. ¿Después reserva lo mismo con otro link, o se va y la venta se pierde? Cancelar desde Mis ventas es justamente lo que habilita esta iniciativa, así que queremos ver si ahora las agencias cancelan y vuelven a intentar.</p>
-       <p style="margin:0 0 8px"><b>Un ejemplo:</b> una agencia genera un link de un hotel a las 10:00 y lo cancela a las 10:30. Si a las 11:00 genera otro link de un hotel, ese mismo día, <b>volvió a reservar</b>. Si ese segundo link se paga, <b>se confirmó</b>. Si no genera otro link de hotel ese día, <b>no volvió</b>: es una posible venta perdida (quizás compró en otro operador, pero eso no lo vemos en los datos).</p>
-       <p style="margin:0 0 8px"><b>Cómo contamos:</b> cada caso es una agencia que canceló un tipo de producto (hotel, vuelo, auto, actividades...) en un día. Si la misma agencia canceló un hotel y un vuelo el mismo día, son 2 casos. En las tarjetas decimos "agencias" para simplificar.</p>
-       <p style="margin:0"><b>Qué no vemos:</b> solo miramos el mismo día. Si la agencia cancela hoy y compra mañana, no cuenta como que volvió. Los paquetes (vuelo + hotel) no tienen link de pago, y los carritos se tratan como reservas separadas.</p></div>`)+
-     card("Agencias que cancelaron y si volvieron a reservar","Barras = agencias que cancelaron una reserva con link ese día · línea = % que volvió a reservar lo mismo ese día",cv("cClR",260)+tbl(["Día","Agencias que cancelaron","Volvieron a reservar","% que volvió","Se confirmó","No volvieron"],"clRt"))+
+     card("Cómo se calcula la recompra","Paso a paso, con un ejemplo",`<div style="font-size:13px;line-height:1.6;color:var(--text)">
+       <p style="margin:0 0 10px"><b>Qué queremos saber:</b> cuando una agencia cancela una reserva con link de pago, ¿vuelve a reservar lo mismo o se pierde la venta?</p>
+       <p style="margin:0 0 6px"><b>Cómo lo medimos, en 3 pasos:</b></p>
+       <ol style="margin:0 0 10px;padding-left:20px">
+         <li><b>Agencias que cancelaron:</b> contamos las agencias que generaron una reserva con link y la cancelaron el mismo día. Si una agencia cancela un hotel y un vuelo el mismo día, cuenta 2 veces (una por tipo de producto).</li>
+         <li><b>Volvieron a reservar:</b> de esas, vemos cuáles generaron <b>otra reserva con link del mismo tipo de producto, ese mismo día, después de haber cancelado</b>.</li>
+         <li><b>La nueva reserva se pagó:</b> de las que volvieron, vemos en cuántas la nueva reserva quedó confirmada.</li>
+       </ol>
+       <p style="margin:0 0 10px"><b>Ejemplo:</b> una agencia genera un link de un hotel a las 10:00 y lo cancela a las 10:30. Si a las 11:00 genera otro link de un hotel, <b>volvió a reservar</b>; si ese link se paga, <b>se pagó</b>. Si ese día no genera ningún otro link de hotel, <b>no volvió</b>: puede ser una venta perdida (quizás compró en otro operador, pero eso no lo vemos).</p>
+       <p style="margin:0"><b>Dos límites:</b> solo miramos el mismo día (si cancela hoy y vuelve mañana, no cuenta), y no hay paquetes con link de pago.</p></div>`)+
+     card("Agencias que cancelaron y si volvieron a reservar","Barras = agencias que cancelaron ese día · línea = de esas, % que volvió a reservar lo mismo ese día",cv("cClR",260)+tbl(["Día","Agencias que cancelaron","Volvieron a reservar","% que volvió","Se confirmó","No volvieron"],"clRt"))+
      card("Según quién canceló","Antes (todos los días previos) contra después de la prendida: ¿cambia cuando la cancelación la hace la agencia?",`<table class="stbl"><thead><tr><th>Quién canceló</th><th class="num">Agencias que cancelaron antes</th><th class="num">% volvió antes</th><th class="num">Agencias que cancelaron después</th><th class="num">% volvió después</th><th class="num">% se confirmó después</th></tr></thead><tbody id="clMo"></tbody></table>`));
   $("impBack").onclick=()=>setPage("lista");
   $("impact").querySelectorAll(".sec-nav a").forEach(a=>a.onclick=()=>$(a.dataset.t).scrollIntoView({behavior:"smooth",block:"start"}));

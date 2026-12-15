@@ -876,26 +876,30 @@ GROUP BY 1,2,3 ORDER BY 1
 
 def q_cl_c(today):
     f, t = cl_window(today)
+    # una fila por producto (bi_sales trae varias líneas por producto). Recompra = misma agencia, mismo tipo de producto (buy_type_code), mismo día,
+    # reserva link generada DESPUÉS de la cancelación (así no cuenta los otros productos del mismo carrito, que se generan junto con el cancelado)
     return f"""
 WITH canc AS (
-  SELECT product_id, MIN(creation_date) cancel_date, MIN_BY(creation_reason, creation_datetime) cancel_reason
+  SELECT product_id, MIN(creation_date) cancel_date, MIN(creation_datetime) cts, MIN_BY(creation_reason, creation_datetime) cancel_reason
   FROM data.analytics.bi_requests_fact_cancellations
   WHERE creation_date >= DATE '{f}' AND creation_date <= DATE '{t}' AND state = 'Finalizado' GROUP BY 1),
 link AS (
-  SELECT bi.product_id, bi.transaction_code, UPPER(bi.agency_code) ag, bi.creation_date, bi.transaction_status st, bi.gb, bi.product, r.date reserva_ts
+  SELECT bi.product_id, bi.transaction_code, UPPER(bi.agency_code) ag, bi.creation_date, bi.buy_type_code bt, r.date reserva_ts,
+         SUM(bi.gb) gb, BOOL_OR(bi.transaction_status = 'Confirmado') conf
   FROM data.analytics.bi_sales_fact_sales_recognition bi
   JOIN data.lake.channels_bo_product product ON bi.origin_product_id = product.transaction_id
   JOIN data.lake.chewie_reservation r ON bi.transaction_code = CAST(r.id AS BIGINT) AND r.last_version = TRUE
   WHERE bi.partition_period >= '2026-11' AND bi.creation_date >= DATE '{f}' AND bi.creation_date <= DATE '{t}'
     AND bi.channel IN ('hoteldo-html-classic','hoteldo-html-gold','hoteldo-html-platinum','hoteldo-html-silver')
-    AND product.payment_methods LIKE '%REMOTE%'),
+    AND product.payment_methods LIKE '%REMOTE%'
+  GROUP BY 1,2,3,4,5,6),
 x AS (
   SELECT c.creation_date dia, c.product_id, c.gb, can.cancel_reason,
-         COUNT(DISTINCT n.transaction_code) rb, COUNT(DISTINCT CASE WHEN n.st='Confirmado' THEN n.transaction_code END) rbc
+         COUNT(DISTINCT n.transaction_code) rb, COUNT(DISTINCT CASE WHEN n.conf THEN n.transaction_code END) rbc
   FROM link c JOIN canc can ON can.product_id = c.product_id AND can.cancel_date = c.creation_date
-  LEFT JOIN link n ON n.ag = c.ag AND n.product = c.product AND n.creation_date = c.creation_date
-    AND n.transaction_code <> c.transaction_code AND n.reserva_ts > c.reserva_ts
-  WHERE c.st = 'Cancelado' GROUP BY 1,2,3,4)
+  LEFT JOIN link n ON n.ag = c.ag AND n.bt = c.bt AND n.creation_date = c.creation_date
+    AND n.transaction_code <> c.transaction_code AND to_unixtime(n.reserva_ts) > to_unixtime(can.cts)
+  GROUP BY 1,2,3,4)
 SELECT cast(dia as varchar) d, COALESCE(cancel_reason,'SIN') mot, count(*) n, round(sum(gb)) gb,
   count(case when rb>0 then 1 end) rb, count(case when rbc>0 then 1 end) rbc
 FROM x GROUP BY 1,2 ORDER BY 1

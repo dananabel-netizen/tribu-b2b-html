@@ -1393,6 +1393,15 @@ function renderCl(d,cfg){
   const TM=(per,g)=>(cfg.tiempo||[]).find(x=>x[0]===per&&x[1]===g)||[per,g,0,0,0];
   const tAgA=TM("post","Agency canceled"),tAgB=TM("pre","Agency canceled"),tToA=TM("post","Timeout cliente"),tToB=TM("pre","Timeout cliente");
   const fh=h=>h<1?Math.round(h*60)+" min":nf(h)+" h";
+  const rbar=(tP,vP,pP,tB,vB,pB)=>{
+    const C={pag:"#059669",nopag:"#ED8B08",no:"#DC2626"};
+    const one=(titulo,t,v,pg)=>{const seg=(n,c)=>{const w=t?n/t*100:0;return w>0?`<div style="flex:${w} 1 0;min-width:0;background:${c};color:#fff;padding:9px 6px;text-align:center;font:600 12px Rubik,sans-serif;white-space:nowrap;overflow:hidden">${w>=9?pc(n,t)+" · "+fmtN(Math.round(n)):""}</div>`:"";};
+      return `<div style="margin:0 0 10px"><div class="card-sub" style="margin:0 0 4px"><b>${titulo}</b></div><div style="display:flex;border-radius:8px;overflow:hidden">${seg(pg,C.pag)+seg(v-pg,C.nopag)+seg(t-v,C.no)}</div></div>`;};
+    const lg=(c,x)=>`<span style="display:inline-flex;align-items:center;gap:5px;margin-right:16px"><span style="width:10px;height:10px;border-radius:2px;background:${c};display:inline-block"></span>${x}</span>`;
+    return `<div style="background:var(--panel2);border-radius:10px;padding:12px 14px">`+
+      one(`Antes de la prendida: ${fmtN(Math.round(tB))} agencias cancelaron (promedio de los mismos días de la semana)`,tB,vB,pB)+
+      one(`Después de la prendida: ${fmtN(tP)} agencias cancelaron`,tP,vP,pP)+
+      `<div class="card-sub" style="margin-top:2px">${lg(C.pag,"Volvieron a reservar lo mismo y la nueva reserva se pagó")}${lg(C.nopag,"Volvieron a reservar pero no se pagó")}${lg(C.no,"No volvieron a reservar ese día")}</div></div>`;};
   const row=(t,cards)=>`<div class="card-sub" style="margin:14px 0 6px;font-weight:700">${t}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${cards}</div>`;
   const pp=(a,b)=>(a-b>=0?"+":"")+nf(a-b)+" pp";
   $("impact").innerHTML=head+
@@ -1409,11 +1418,7 @@ function renderCl(d,cfg){
          kb("Por Agency canceled",fmtN(agP),`${pc(agP,tP)} de las cancelaciones · previo ${fmtN(agB)} (${pc(agB,tB)})`,"#ED8B08")+
          kb("Por timeout del cliente",fmtN(toP),`${pc(toP,tP)} de las cancelaciones · previo ${fmtN(toB)} (${pc(toB,tB)})`,"#64748B")+
          kb("% de reservas con link generadas que se cancelan",pc(sumP(6),sumP(7)),`previo ${pc(sumB(6),sumB(7))}`,"#64748B"))+
-       row("Cuando la agencia cancela una reserva con link: ¿vuelve a reservar lo mismo ese día?",
-         kb("Agencias que cancelaron una reserva con link",fmtN(raP),`previo ${fmtN(raB)} (${dl(raP,raB)})`,"#64748B")+
-         kb("De esas, volvieron a reservar lo mismo",pc(rarP,raP),`${fmtN(rarP)} de ${fmtN(raP)} · previo ${pc(rarB,raB)}`,"#ED8B08")+
-         kb("De esas, la nueva reserva se pagó",pc(racP,raP),`${fmtN(racP)} de ${fmtN(raP)} · previo ${pc(racB,raB)}`,"#ED8B08")+
-         kb("De esas, no volvieron a reservar ese día",pc(raP-rarP,raP),`${fmtN(raP-rarP)} de ${fmtN(raP)} · previo ${pc(raB-rarB,raB)} · pueden volver otro día`,"#DC2626"))+
+       `<div class="card-sub" style="margin:14px 0 6px;font-weight:700">Cuando la agencia cancela una reserva con link: ¿qué hace después, ese mismo día?</div>`+rbar(raP,rarP,racP,raB,rarB,racB)+
        meth(`Link de pago = reserva cuyo producto tiene medio de pago REMOTE (igual que las otras tabs de link de pago), canal HTML (classic, silver, gold y platinum). El "previo" es el promedio del mismo día de la semana en las ${NPW} semanas anteriores a la prendida (${fdate(cfg.from_)} al ${fdate(addD(L,-1))}), sumado sobre los mismos días de la semana que los días de después. Cancelaciones por fecha de cancelación; "Agency canceled" es la cancelación hecha por la agencia desde Mis ventas, "Timeout cliente" es la que vence sola. Agencias que cancelaron = casos agencia + tipo de producto + día en que se generó y canceló una reserva con link. "Volvió a reservar" = esa agencia generó otra reserva con link del mismo tipo de producto ese mismo día, después de cancelar (así no se cuentan los otros productos del mismo carrito). Las reservas con link no incluyen paquetes (vuelo + hotel); los carritos son alrededor del 12%.`)))+
    sec(2,"Evolución diaria","Día a día, antes y después de la prendida",
      card("Share de link de pago","Órdenes confirmadas con link sobre el total de órdenes confirmadas · gris = antes, naranja = después",cv("cClS",240))+

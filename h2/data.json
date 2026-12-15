@@ -17,9 +17,9 @@
     {
       "mes": "2026-12-01",
       "semanas": 5,
-      "agencias_cotizadoras": 5455,
+      "agencias_cotizadoras": 5660,
       "target": 7601,
-      "pct_cumplimiento": 71.8
+      "pct_cumplimiento": 74.5
     },
     {
       "mes": "2027-01-01",
@@ -64,9 +64,9 @@
       "mes_comercial": "2026-12",
       "semanas": 5,
       "estado": "EN_CURSO",
-      "agencias_frecuentes": 35,
+      "agencias_frecuentes": 598,
       "target": 3483,
-      "pct_cumplimiento": 1.0
+      "pct_cumplimiento": 17.2
     },
     {
       "mes_comercial": "2027-01",
@@ -175,8 +175,8 @@
     {
       "mes": "2026-12-01",
       "semana_inicio": "2026-12-14",
-      "agencias_semana": 106,
-      "agencias_acum_mes": 5455
+      "agencias_semana": 1880,
+      "agencias_acum_mes": 5660
     }
   ],
   "kr22_sem": [
@@ -257,7 +257,7 @@
       "semana": 2,
       "semana_inicio": "2026-12-07",
       "estado": "CIERRE",
-      "compradoras_semana": 4192,
+      "compradoras_semana": 4208,
       "frecuentes_acum": 0
     },
     {
@@ -265,8 +265,8 @@
       "semana": 3,
       "semana_inicio": "2026-12-14",
       "estado": "EN_CURSO",
-      "compradoras_semana": 70,
-      "frecuentes_acum": 35
+      "compradoras_semana": 1215,
+      "frecuentes_acum": 598
     }
   ],
   "kr21_prog": [
@@ -287,9 +287,9 @@
     {
       "mes": "2026-12-01",
       "semanas": 5,
-      "agencias_cotizadoras": 5455,
+      "agencias_cotizadoras": 5660,
       "target": 7601,
-      "pct_cumplimiento": 71.8
+      "pct_cumplimiento": 74.5
     },
     {
       "mes": "2027-01-01",
@@ -334,9 +334,9 @@
       "mes_comercial": "2026-12",
       "semanas": 5,
       "estado": "EN_CURSO",
-      "agencias_frecuentes": 35,
+      "agencias_frecuentes": 598,
       "target": 3483,
-      "pct_cumplimiento": 1.0
+      "pct_cumplimiento": 17.2
     },
     {
       "mes_comercial": "2027-01",
@@ -366,24 +366,24 @@
   "kr11_prog": [
     {
       "mes": "2026-10",
-      "gb_metodo_propio": 3231576.45,
-      "gb_total_usd": 43242597.19,
+      "gb_metodo_propio": 2967528.8,
+      "gb_total_usd": 29331060.95,
       "target": 3282530.45,
-      "pct_cumplimiento": 98.4
+      "pct_cumplimiento": 90.4
     },
     {
       "mes": "2026-11",
-      "gb_metodo_propio": 3818701.22,
-      "gb_total_usd": 43026255.44,
+      "gb_metodo_propio": 3529106.13,
+      "gb_total_usd": 28770085.94,
       "target": 3883044.26,
-      "pct_cumplimiento": 98.3
+      "pct_cumplimiento": 90.9
     },
     {
       "mes": "2026-12",
-      "gb_metodo_propio": 1483587.08,
-      "gb_total_usd": 15681473.23,
+      "gb_metodo_propio": 1433206.15,
+      "gb_total_usd": 10997314.65,
       "target": 4461921.25,
-      "pct_cumplimiento": 33.2
+      "pct_cumplimiento": 32.1
     },
     {
       "mes": "2027-01",
@@ -417,24 +417,24 @@
   "kr11": [
     {
       "mes": "2026-10",
-      "gb_metodo_propio": 3231576.45,
-      "gb_total_usd": 43242597.19,
+      "gb_metodo_propio": 2967528.8,
+      "gb_total_usd": 29331060.95,
       "target": 3282530.45,
-      "pct_cumplimiento": 98.4
+      "pct_cumplimiento": 90.4
     },
     {
       "mes": "2026-11",
-      "gb_metodo_propio": 3818701.22,
-      "gb_total_usd": 43026255.44,
+      "gb_metodo_propio": 3529106.13,
+      "gb_total_usd": 28770085.94,
       "target": 3883044.26,
-      "pct_cumplimiento": 98.3
+      "pct_cumplimiento": 90.9
     },
     {
       "mes": "2026-12",
-      "gb_metodo_propio": 1483587.08,
-      "gb_total_usd": 15681473.23,
+      "gb_metodo_propio": 1433206.15,
+      "gb_total_usd": 10997314.65,
       "target": 4461921.25,
-      "pct_cumplimiento": 33.2
+      "pct_cumplimiento": 32.1
     },
     {
       "mes": "2027-01",

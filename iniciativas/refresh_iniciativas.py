@@ -876,8 +876,9 @@ GROUP BY 1,2,3 ORDER BY 1
 
 def q_cl_c(today):
     f, t = cl_window(today)
-    # una fila por producto (bi_sales trae varias líneas por producto). Recompra = misma agencia, mismo tipo de producto (buy_type_code), mismo día,
-    # reserva link generada DESPUÉS de la cancelación (así no cuenta los otros productos del mismo carrito, que se generan junto con el cancelado)
+    # Caso = agencia + tipo de producto (buy_type_code) + día en que se generó y canceló una reserva con link.
+    # "Volvió a reservar" = esa misma agencia generó otra reserva con link del mismo tipo de producto, el mismo día, DESPUÉS de la primera cancelación del caso
+    # (así no cuenta los otros productos del mismo carrito). g: 1 = canceló la agencia, 2 = venció solo (timeout), 3 = otro motivo.
     return f"""
 WITH canc AS (
   SELECT product_id, MIN(creation_date) cancel_date, MIN(creation_datetime) cts, MIN_BY(creation_reason, creation_datetime) cancel_reason
@@ -885,7 +886,7 @@ WITH canc AS (
   WHERE creation_date >= DATE '{f}' AND creation_date <= DATE '{t}' AND state = 'Finalizado' GROUP BY 1),
 link AS (
   SELECT bi.product_id, bi.transaction_code, UPPER(bi.agency_code) ag, bi.creation_date, bi.buy_type_code bt, r.date reserva_ts,
-         SUM(bi.gb) gb, BOOL_OR(bi.transaction_status = 'Confirmado') conf
+         BOOL_OR(bi.transaction_status = 'Confirmado') conf
   FROM data.analytics.bi_sales_fact_sales_recognition bi
   JOIN data.lake.channels_bo_product product ON bi.origin_product_id = product.transaction_id
   JOIN data.lake.chewie_reservation r ON bi.transaction_code = CAST(r.id AS BIGINT) AND r.last_version = TRUE
@@ -893,15 +894,16 @@ link AS (
     AND bi.channel IN ('hoteldo-html-classic','hoteldo-html-gold','hoteldo-html-platinum','hoteldo-html-silver')
     AND product.payment_methods LIKE '%REMOTE%'
   GROUP BY 1,2,3,4,5,6),
-x AS (
-  SELECT c.creation_date dia, c.product_id, c.gb, can.cancel_reason,
-         COUNT(DISTINCT n.transaction_code) rb, COUNT(DISTINCT CASE WHEN n.conf THEN n.transaction_code END) rbc
+cases AS (
+  SELECT c.ag, c.bt, c.creation_date dia, MIN(can.cts) cts,
+         MIN(CASE can.cancel_reason WHEN 'AGENCY_CANCELED' THEN 1 WHEN 'TIMEOUT_CLIENT' THEN 2 WHEN 'TIMEOUT_MANAGER' THEN 2 ELSE 3 END) g
   FROM link c JOIN canc can ON can.product_id = c.product_id AND can.cancel_date = c.creation_date
-  LEFT JOIN link n ON n.ag = c.ag AND n.bt = c.bt AND n.creation_date = c.creation_date
-    AND n.transaction_code <> c.transaction_code AND to_unixtime(n.reserva_ts) > to_unixtime(can.cts)
+  GROUP BY 1,2,3),
+x AS (
+  SELECT k.ag, k.bt, k.dia, k.g, COUNT(n.transaction_code) rb, COUNT(CASE WHEN n.conf THEN 1 END) rbc
+  FROM cases k LEFT JOIN link n ON n.ag = k.ag AND n.bt = k.bt AND n.creation_date = k.dia AND to_unixtime(n.reserva_ts) > to_unixtime(k.cts)
   GROUP BY 1,2,3,4)
-SELECT cast(dia as varchar) d, COALESCE(cancel_reason,'SIN') mot, count(*) n, round(sum(gb)) gb,
-  count(case when rb>0 then 1 end) rb, count(case when rbc>0 then 1 end) rbc
+SELECT cast(dia as varchar) d, g, count(*) n, count(case when rb > 0 then 1 end) rb, count(case when rbc > 0 then 1 end) rbc
 FROM x GROUP BY 1,2 ORDER BY 1
 """
 
@@ -941,7 +943,7 @@ def build_cl(cfg_old, r, today):
                days=[[str(x[0])] + [num(float(v)) if v is not None else 0 for v in x[1:]] for x in r['cl_a']],
                canc=[[str(x[0]), x[1], x[2], int(x[3])] for x in r['cl_b']],
                tiempo=[[x[0], x[1], int(x[2]), num(float(x[3])) if x[3] is not None else 0, int(x[4])] for x in r['cl_d']],
-               rec=[[str(x[0]), x[1]] + [num(float(v)) if v is not None else 0 for v in x[2:]] for x in r['cl_c']])
+               rec=[[str(x[0]), int(x[1])] + [int(v) for v in x[2:]] for x in r['cl_c']])
     return cfg
 
 

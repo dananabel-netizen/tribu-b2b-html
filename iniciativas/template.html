@@ -1381,7 +1381,7 @@ function renderCl(d,cfg){
   const cBase=(dd,g)=>{const a=bw[wd(dd)]||[];return a.length?a.reduce((t,x)=>t+cT(x[0],g),0)/a.length:0;};
   const cP=g=>post.reduce((t,x)=>t+cT(x[0],g),0),cB=g=>post.reduce((t,x)=>t+cBase(x[0],g),0);
   // recompra mismo día
-  const rd={};cfg.rec.forEach(([dd,m,n,gb,rb,rbc])=>{const z=rd[dd]=rd[dd]||{n:0,rb:0,rbc:0,ag:{n:0,rb:0}};z.n+=n;z.rb+=rb;z.rbc+=rbc;if(m==="AGENCY_CANCELED"){z.ag.n+=n;z.ag.rb+=rb;}});
+  const rd={};cfg.rec.forEach(([dd,g,n,rb,rbc])=>{const z=rd[dd]=rd[dd]||{n:0,rb:0,rbc:0,an:0,arb:0,arbc:0};z.n+=n;z.rb+=rb;z.rbc+=rbc;if(g===1){z.an+=n;z.arb+=rb;z.arbc+=rbc;}});
   const rg=(dd,k)=>(rd[dd]?rd[dd][k]:0);
   const rP=k=>post.reduce((t,x)=>t+rg(x[0],k),0),rB=k=>post.reduce((t,x)=>{const a=bw[wd(x[0])]||[];return t+(a.length?a.reduce((s,y)=>s+rg(y[0],k),0)/a.length:0);},0);
   const preD=`vs ${NPW} semanas previas (mismo día de la semana)`;
@@ -1389,7 +1389,7 @@ function renderCl(d,cfg){
   const aP=sumP(8)/post.length,aB=sumB(8)/post.length;
   const tP=cP(),tB=cB(),agP=cP("Agency canceled"),agB=cB("Agency canceled"),toP=cP("Timeout cliente"),toB=cB("Timeout cliente");
   const rcP=rP("n"),rcB=rB("n"),rrP=rP("rb"),rrB=rB("rb"),rcfP=rP("rbc"),rcfB=rB("rbc");
-  const rAgN=post.reduce((t,x)=>t+(rd[x[0]]?rd[x[0]].ag.n:0),0),rAgR=post.reduce((t,x)=>t+(rd[x[0]]?rd[x[0]].ag.rb:0),0);
+  const raP=rP("an"),raB=rB("an"),rarP=rP("arb"),rarB=rB("arb"),racP=rP("arbc"),racB=rB("arbc");
   const TM=(per,g)=>(cfg.tiempo||[]).find(x=>x[0]===per&&x[1]===g)||[per,g,0,0,0];
   const tAgA=TM("post","Agency canceled"),tAgB=TM("pre","Agency canceled"),tToA=TM("post","Timeout cliente"),tToB=TM("pre","Timeout cliente");
   const fh=h=>h<1?Math.round(h*60)+" min":nf(h)+" h";
@@ -1414,20 +1414,30 @@ function renderCl(d,cfg){
          kb("Agency canceled: canceladas en menos de 2 h",pc(tAgA[4],tAgA[2]),`previo ${pc(tAgB[4],tAgB[2])} · ${fmtN(tAgA[4])} de ${fmtN(tAgA[2])}`,"#ED8B08")+
          kb("Timeout cliente: mediana",fh(tToA[3]),`previo ${fh(tToB[3])}`,"#64748B")+
          kb("Timeout cliente: canceladas en menos de 2 h",pc(tToA[4],tToA[2]),`previo ${pc(tToB[4],tToB[2])}`,"#64748B"))+
-       row("Cancelado y recompra el mismo día (misma agencia, mismo tipo de producto, con link)",
-         kb("Productos cancelados el mismo día",fmtN(rcP),`previo ${fmtN(rcB)} (${dl(rcP,rcB)})`,"#64748B")+
-         kb("Con recompra",pc(rrP,rcP),`previo ${pc(rrB,rcB)} · ${fmtN(rrP)} de ${fmtN(rcP)}`,"#ED8B08")+
-         kb("Con recompra confirmada",pc(rcfP,rcP),`previo ${pc(rcfB,rcB)}`,"#ED8B08")+
-         kb("Recompra si cancela la agencia",pc(rAgR,rAgN),`${fmtN(rAgR)} de ${fmtN(rAgN)} cancelados por Agency canceled`,"#ED8B08"))+
-       meth(`Link de pago = reserva cuyo producto tiene medio de pago REMOTE (igual que las otras tabs de link de pago), canal HTML (classic, silver, gold y platinum). El "previo" es el promedio del mismo día de la semana en las ${NPW} semanas anteriores a la prendida (${fdate(cfg.from_)} al ${fdate(addD(L,-1))}), sumado sobre los mismos días de la semana que los días de después. Cancelaciones por fecha de cancelación; "Agency canceled" es la cancelación hecha por la agencia desde Mis ventas, "Timeout cliente" es la que vence sola. Recompra = otra reserva con link de la misma agencia, mismo tipo de producto (hotel, vuelo, auto, actividades, etc.) y mismo día calendario, generada después de la cancelación (así no se cuentan los otros productos del mismo carrito). Se cuenta una fila por producto. En las reservas con link no hay paquetes (vuelo + hotel); los carritos son alrededor del 12%.`)))+
+       row("Agencias que cancelaron una reserva con link y qué hicieron después (el mismo día)",
+         kb("Agencias que cancelaron",fmtN(rcP),`previo ${fmtN(rcB)} (${dl(rcP,rcB)})`,"#64748B")+
+         kb("Volvieron a reservar lo mismo",pc(rrP,rcP),`${fmtN(rrP)} de ${fmtN(rcP)} · previo ${pc(rrB,rcB)}`,"#ED8B08")+
+         kb("Y esa reserva se confirmó",pc(rcfP,rcP),`${fmtN(rcfP)} de ${fmtN(rcP)} · previo ${pc(rcfB,rcB)}`,"#ED8B08")+
+         kb("No volvieron a reservar",pc(rcP-rrP,rcP),`posible venta perdida · previo ${pc(rcB-rrB,rcB)}`,"#DC2626"))+
+       row("Lo mismo, solo cuando la cancelación la hizo la agencia (lo que habilita la iniciativa)",
+         kb("Agencias que cancelaron",fmtN(raP),`previo ${fmtN(raB)} (${dl(raP,raB)})`,"#64748B")+
+         kb("Volvieron a reservar lo mismo",pc(rarP,raP),`${fmtN(rarP)} de ${fmtN(raP)} · previo ${pc(rarB,raB)}`,"#ED8B08")+
+         kb("Y esa reserva se confirmó",pc(racP,raP),`${fmtN(racP)} de ${fmtN(raP)} · previo ${pc(racB,raB)}`,"#ED8B08")+
+         kb("No volvieron a reservar",pc(raP-rarP,raP),`posible venta perdida · previo ${pc(raB-rarB,raB)}`,"#DC2626"))+
+       meth(`Link de pago = reserva cuyo producto tiene medio de pago REMOTE (igual que las otras tabs de link de pago), canal HTML (classic, silver, gold y platinum). El "previo" es el promedio del mismo día de la semana en las ${NPW} semanas anteriores a la prendida (${fdate(cfg.from_)} al ${fdate(addD(L,-1))}), sumado sobre los mismos días de la semana que los días de después. Cancelaciones por fecha de cancelación; "Agency canceled" es la cancelación hecha por la agencia desde Mis ventas, "Timeout cliente" es la que vence sola. Agencias que cancelaron = casos agencia + tipo de producto + día en que se generó y canceló una reserva con link. "Volvió a reservar" = esa agencia generó otra reserva con link del mismo tipo de producto ese mismo día, después de cancelar (así no se cuentan los otros productos del mismo carrito). Las reservas con link no incluyen paquetes (vuelo + hotel); los carritos son alrededor del 12%.`)))+
    sec(2,"Evolución diaria","Día a día, antes y después de la prendida",
      card("Share de link de pago","Órdenes confirmadas con link sobre el total de órdenes confirmadas · gris = antes, naranja = después",cv("cClS",240))+
      card("Cancelaciones de reservas con link por día","Por motivo · ● = después de la prendida",cv("cClC",260)))+
    sec(3,"Motivos de cancelación","Cómo se reparten las cancelaciones de link por semana",
      card("Mix de motivos por semana","Cada barra = 100% de las cancelaciones de reservas con link de la semana · la última semana es parcial",cv("cClM",280)+tbl(["Semana","Total","Motivos"],"clMt")))+
-   sec(4,"Recompra el mismo día","¿Si cancelan, vuelven a comprar el mismo producto con link?",
-     card("Productos cancelados el mismo día y recompra","Barras = productos con link cancelados el mismo día que se generaron · línea = % con recompra de la misma agencia, mismo tipo de producto y mismo día",cv("cClR",260)+tbl(["Día","Cancelados","Con recompra","% recompra","Recompra confirmada"],"clRt"))+
-     card("Recompra según el motivo de cancelación","Antes (todos los días previos) contra después de la prendida",`<table class="stbl"><thead><tr><th>Motivo</th><th class="num">Cancelados antes</th><th class="num">% recompra antes</th><th class="num">Cancelados después</th><th class="num">% recompra después</th><th class="num">% recompra confirmada después</th></tr></thead><tbody id="clMo"></tbody></table>`));
+   sec(4,"Recompra: ¿vuelven a reservar?","Cuando una agencia cancela una reserva con link, ¿vuelve a reservar lo mismo o se pierde la venta?",
+     card("Cómo leer esta sección","Explicación paso a paso",`<div style="font-size:13px;line-height:1.55;color:var(--text)">
+       <p style="margin:0 0 8px"><b>La pregunta:</b> una agencia genera una reserva con link de pago y la cancela. ¿Después reserva lo mismo con otro link, o se va y la venta se pierde? Cancelar desde Mis ventas es justamente lo que habilita esta iniciativa, así que queremos ver si ahora las agencias cancelan y vuelven a intentar.</p>
+       <p style="margin:0 0 8px"><b>Un ejemplo:</b> una agencia genera un link de un hotel a las 10:00 y lo cancela a las 10:30. Si a las 11:00 genera otro link de un hotel, ese mismo día, <b>volvió a reservar</b>. Si ese segundo link se paga, <b>se confirmó</b>. Si no genera otro link de hotel ese día, <b>no volvió</b>: es una posible venta perdida (quizás compró en otro operador, pero eso no lo vemos en los datos).</p>
+       <p style="margin:0 0 8px"><b>Cómo contamos:</b> cada caso es una agencia que canceló un tipo de producto (hotel, vuelo, auto, actividades...) en un día. Si la misma agencia canceló un hotel y un vuelo el mismo día, son 2 casos. En las tarjetas decimos "agencias" para simplificar.</p>
+       <p style="margin:0"><b>Qué no vemos:</b> solo miramos el mismo día. Si la agencia cancela hoy y compra mañana, no cuenta como que volvió. Los paquetes (vuelo + hotel) no tienen link de pago, y los carritos se tratan como reservas separadas.</p></div>`)+
+     card("Agencias que cancelaron y si volvieron a reservar","Barras = agencias que cancelaron una reserva con link ese día · línea = % que volvió a reservar lo mismo ese día",cv("cClR",260)+tbl(["Día","Agencias que cancelaron","Volvieron a reservar","% que volvió","Se confirmó","No volvieron"],"clRt"))+
+     card("Según quién canceló","Antes (todos los días previos) contra después de la prendida: ¿cambia cuando la cancelación la hace la agencia?",`<table class="stbl"><thead><tr><th>Quién canceló</th><th class="num">Agencias que cancelaron antes</th><th class="num">% volvió antes</th><th class="num">Agencias que cancelaron después</th><th class="num">% volvió después</th><th class="num">% se confirmó después</th></tr></thead><tbody id="clMo"></tbody></table>`));
   $("impBack").onclick=()=>setPage("lista");
   $("impact").querySelectorAll(".sec-nav a").forEach(a=>a.onclick=()=>$(a.dataset.t).scrollIntoView({behavior:"smooth",block:"start"}));
   const all=days.map(x=>x[0]),lbl=all.map(x=>DN[wd(x)]+" "+fdate(x)+(isP(x)?" ●":""));
@@ -1450,11 +1460,12 @@ function renderCl(d,cfg){
   $("clMt").innerHTML=WK.map((b,i)=>`<tr><td>${wl[i]}</td><td class="num">${fmtN(tot[i])}</td><td class="num">${nm.map((m,k)=>m+" "+fmtN(ser[k][i])).join(" · ")}</td></tr>`).join("");
   // recompra
   const rn=all.map(x=>rg(x,"n")),rpc=all.map(x=>rg(x,"n")?+(rg(x,"rb")/rg(x,"n")*100).toFixed(1):null);
-  chart("cClR",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Cancelados el mismo día",data:rn,backgroundColor:col,borderRadius:3,yAxisID:"y",order:1},{type:"line",label:"% con recompra",data:rpc,borderColor:"#0F1834",backgroundColor:"#0F1834",borderWidth:2.5,pointRadius:3,tension:.25,yAxisID:"y1",order:0}]},
+  chart("cClR",{type:"bar",data:{labels:lbl,datasets:[{type:"bar",label:"Agencias que cancelaron",data:rn,backgroundColor:col,borderRadius:3,yAxisID:"y",order:1},{type:"line",label:"% que volvió a reservar",data:rpc,borderColor:"#0F1834",backgroundColor:"#0F1834",borderWidth:2.5,pointRadius:3,tension:.25,yAxisID:"y1",order:0}]},
     options:lo({y:{beginAtZero:true,grid,ticks:{callback:v=>fmtN(v)}},y1:{position:"right",beginAtZero:true,grid:{display:false},ticks:{callback:v=>v+"%"}},x:xs},true)});
-  const RM={};cfg.rec.forEach(([dd,m,n,gb,rb,rbc])=>{const g=GR(m),k=(isP(dd)?"p":"a");const z=RM[g]=RM[g]||{an:0,arb:0,pn:0,prb:0,prc:0};if(k==="a"){z.an+=n;z.arb+=rb;}else{z.pn+=n;z.prb+=rb;z.prc+=rbc;}});
-  $("clMo").innerHTML=G.map(g=>{const z=RM[g]||{an:0,arb:0,pn:0,prb:0,prc:0};return `<tr><td>${g}</td><td class="num">${fmtN(z.an)}</td><td class="num">${pc(z.arb,z.an)}</td><td class="num">${fmtN(z.pn)}</td><td class="num">${pc(z.prb,z.pn)}</td><td class="num">${pc(z.prc,z.pn)}</td></tr>`;}).join("");
-  $("clRt").innerHTML=all.map(x=>`<tr><td>${DN[wd(x)]} ${fdate(x)}${isP(x)?" ●":""}</td><td class="num">${fmtN(rg(x,"n"))}</td><td class="num">${fmtN(rg(x,"rb"))}</td><td class="num">${pc(rg(x,"rb"),rg(x,"n"))}</td><td class="num">${pc(rg(x,"rbc"),rg(x,"n"))}</td></tr>`).join("");
+  const GN={1:"La agencia canceló",2:"Venció solo (timeout)",3:"Otro motivo"},RM={};
+  cfg.rec.forEach(([dd,g,n,rb,rbc])=>{const z=RM[g]=RM[g]||{an:0,arb:0,pn:0,prb:0,prc:0};if(!isP(dd)){z.an+=n;z.arb+=rb;}else{z.pn+=n;z.prb+=rb;z.prc+=rbc;}});
+  $("clMo").innerHTML=[1,2,3].map(g=>{const z=RM[g]||{an:0,arb:0,pn:0,prb:0,prc:0};return `<tr><td>${GN[g]}</td><td class="num">${fmtN(z.an)}</td><td class="num">${pc(z.arb,z.an)}</td><td class="num">${fmtN(z.pn)}</td><td class="num">${pc(z.prb,z.pn)}</td><td class="num">${pc(z.prc,z.pn)}</td></tr>`;}).join("");
+  $("clRt").innerHTML=all.map(x=>`<tr><td>${DN[wd(x)]} ${fdate(x)}${isP(x)?" ●":""}</td><td class="num">${fmtN(rg(x,"n"))}</td><td class="num">${fmtN(rg(x,"rb"))}</td><td class="num">${pc(rg(x,"rb"),rg(x,"n"))}</td><td class="num">${fmtN(rg(x,"rbc"))}</td><td class="num">${fmtN(rg(x,"n")-rg(x,"rb"))}</td></tr>`).join("");
 }
 function renderGv(d,cfg){
   const C=cfg.countries;

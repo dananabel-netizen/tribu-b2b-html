@@ -412,12 +412,25 @@ from u where s = 1 group by 1, 2 order by 1, 2
 """
 
 
+def q_gv_conv(today):
+    # Conversión de vuelos: búsquedas, checkout y reservas de Vuelos (analytics.b2b_fact_html_conversion), canal HTML, por día y país
+    t = (today - timedelta(days=1)).isoformat()
+    return f"""
+select cast(event_date as varchar) d, country c, sum(flow_search_count) b, sum(flow_checkout_count) ck, sum(booking) k
+from data.analytics.b2b_fact_html_conversion
+where event_date >= date '{GV_FROM}' and event_date <= date '{t}' and product_sale = 'Vuelos' and channel in {CHANNELS}
+  and country in ({",".join("'" + x + "'" for x in GV_COUNTRIES)})
+group by 1, 2 order by 1, 2
+"""
+
+
 def build_gv(cfg_old, r, today):
     # daily: [fecha, país, GB vuelo, reservas vuelo, GB carrito, reservas carrito]
     daily = [[row[0], row[1]] + [num(float(x)) if x is not None else 0 for x in row[2:]] for row in r['gv_daily']]
     cfg = dict(cfg_old)
     cfg.update(kind='gv', title=cfg_old.get('title', 'Grilla de tarifas y opciones rápidas en vuelos'), launch=GV_LAUNCH,
                asof=today.isoformat(), partial=(today + timedelta(days=1)).isoformat(), countries=GV_COUNTRIES, daily=daily,
+               conv=[[str(x[0]), x[1]] + [num(float(v)) if v is not None else 0 for v in x[2:]] for x in r['gv_conv']],
                ctr={g: [[str(x[0]), x[1]] + [num(v) for v in x[2:]] for x in r['gv_ctr_' + g]] for g in GV_CTR_PER})   # [período, país, usuarios con grilla, clic tab, clic celda, clic más barata]
     return cfg
 
@@ -603,6 +616,7 @@ def fetch_all():
         out['pkg_daily'] = q('pkg_daily', Q_PKG_DAILY)
         out['hdo_daily'] = q('hdo_daily', Q_HDO_DAILY)
         out['gv_daily'] = q('gv_daily', Q_GV_DAILY)
+        out['gv_conv'] = q('gv_conv', q_gv_conv(date.today()))
         out['cq_a'] = q('cq_a', q_cq_a(date.today()))
         out['cl_a'] = q('cl_a', q_cl_a(date.today()))
         out['cl_b'] = q('cl_b', q_cl_b(date.today()))

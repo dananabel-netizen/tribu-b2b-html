@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <script>window.addEventListener("error",function(e){if(!e.message)return;var d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99999;background:#B91C1C;color:#fff;padding:8px 14px;font:12px monospace";d.textContent="Error en el tablero: "+e.message+" (línea "+e.lineno+")";(document.body||document.documentElement).appendChild(d);});</script>
@@ -1396,7 +1396,7 @@ function renderCl(d,cfg){
   const row=(t,cards)=>`<div class="card-sub" style="margin:14px 0 6px;font-weight:700">${t}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${cards}</div>`;
   const pp=(a,b)=>(a-b>=0?"+":"")+nf(a-b)+" pp";
   $("impact").innerHTML=head+
-   `<div class="sec-nav">${[["isec1","1 · Key Metrics"],["isec2","2 · Evolución diaria"],["isec3","3 · Motivos de cancelación"],["isec4","4 · Recompra el mismo día"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
+   `<div class="sec-nav">${[["isec1","1 · Key Metrics"],["isec2","2 · Evolución diaria"],["isec3","3 · Motivos de cancelación"],["isec4","4 · Recompra"]].map(([i,t])=>`<a data-t="${i}">${t}</a>`).join("")}</div>`+
    sec(1,"Key Metrics","Del "+fdate(post[0][0])+" al "+fdate(post[post.length-1][0])+` (${post.length} días) ${preD}`,
      card("Link de pago y cancelaciones","Reservas con link de pago (medio de pago REMOTE) en el canal HTML",
        row("Ventas con link",

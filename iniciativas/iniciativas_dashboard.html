@@ -1413,7 +1413,7 @@ function renderCl(d,cfg){
          kb("Agencias que cancelaron una reserva con link",fmtN(raP),`previo ${fmtN(raB)} (${dl(raP,raB)})`,"#64748B")+
          kb("De esas, volvieron a reservar lo mismo",pc(rarP,raP),`${fmtN(rarP)} de ${fmtN(raP)} · previo ${pc(rarB,raB)}`,"#ED8B08")+
          kb("De esas, la nueva reserva se pagó",pc(racP,raP),`${fmtN(racP)} de ${fmtN(raP)} · previo ${pc(racB,raB)}`,"#ED8B08")+
-         kb("De esas, no volvieron a reservar",pc(raP-rarP,raP),`posible venta perdida · previo ${pc(raB-rarB,raB)}`,"#DC2626"))+
+         kb("De esas, no volvieron a reservar ese día",pc(raP-rarP,raP),`${fmtN(raP-rarP)} de ${fmtN(raP)} · previo ${pc(raB-rarB,raB)} · pueden volver otro día`,"#DC2626"))+
        meth(`Link de pago = reserva cuyo producto tiene medio de pago REMOTE (igual que las otras tabs de link de pago), canal HTML (classic, silver, gold y platinum). El "previo" es el promedio del mismo día de la semana en las ${NPW} semanas anteriores a la prendida (${fdate(cfg.from_)} al ${fdate(addD(L,-1))}), sumado sobre los mismos días de la semana que los días de después. Cancelaciones por fecha de cancelación; "Agency canceled" es la cancelación hecha por la agencia desde Mis ventas, "Timeout cliente" es la que vence sola. Agencias que cancelaron = casos agencia + tipo de producto + día en que se generó y canceló una reserva con link. "Volvió a reservar" = esa agencia generó otra reserva con link del mismo tipo de producto ese mismo día, después de cancelar (así no se cuentan los otros productos del mismo carrito). Las reservas con link no incluyen paquetes (vuelo + hotel); los carritos son alrededor del 12%.`)))+
    sec(2,"Evolución diaria","Día a día, antes y después de la prendida",
      card("Share de link de pago","Órdenes confirmadas con link sobre el total de órdenes confirmadas · gris = antes, naranja = después",cv("cClS",240))+
@@ -1429,8 +1429,14 @@ function renderCl(d,cfg){
          <li><b>Volvieron a reservar:</b> de esas, vemos cuáles generaron <b>otra reserva con link del mismo tipo de producto, ese mismo día, después de haber cancelado</b>.</li>
          <li><b>La nueva reserva se pagó:</b> de las que volvieron, vemos en cuántas la nueva reserva quedó confirmada.</li>
        </ol>
-       <p style="margin:0 0 10px"><b>Ejemplo:</b> una agencia genera un link de un hotel a las 10:00 y lo cancela a las 10:30. Si a las 11:00 genera otro link de un hotel, <b>volvió a reservar</b>; si ese link se paga, <b>se pagó</b>. Si ese día no genera ningún otro link de hotel, <b>no volvió</b>: puede ser una venta perdida (quizás compró en otro operador, pero eso no lo vemos).</p>
-       <p style="margin:0"><b>Dos límites:</b> solo miramos el mismo día (si cancela hoy y vuelve mañana, no cuenta), y no hay paquetes con link de pago.</p></div>`)+
+       <p style="margin:0 0 10px"><b>Ejemplo:</b> una agencia genera un link de un hotel a las 10:00 y lo cancela a las 10:30. Si a las 11:00 genera otro link de un hotel, <b>volvió a reservar</b>; si ese link se paga, <b>se pagó</b>. Si ese día no genera ningún otro link de hotel, <b>no volvió ese día</b>.</p>
+       <div style="background:var(--panel2);border-radius:10px;padding:10px 14px;margin:0 0 10px"><b>Con los números de este período (solo cancelaciones hechas por la agencia):</b><br>
+         De <b>${fmtN(raP)}</b> agencias que cancelaron una reserva con link:<br>
+         &nbsp;&nbsp;• <b>${fmtN(rarP)}</b> (${pc(rarP,raP)}) volvieron a reservar lo mismo ese día<br>
+         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ de esas, <b>${fmtN(racP)}</b> pagaron la nueva reserva (${pc(racP,raP)} de las ${fmtN(raP)}; ${pc(racP,rarP)} de las que volvieron)<br>
+         &nbsp;&nbsp;• <b>${fmtN(raP-rarP)}</b> (${pc(raP-rarP,raP)}) <b>no volvieron a reservar ese día</b></div>
+       <p style="margin:0 0 6px"><b>Cómo leer "no volvieron":</b> quiere decir que no generaron otra reserva con link del mismo tipo de producto <b>ese mismo día</b>. No sabemos si volvieron a reservar al día siguiente o más adelante, ni si compraron en otro operador. Por eso es el máximo de ventas que podrían haberse perdido, no una cifra de ventas perdidas.</p>
+       <p style="margin:0"><b>Otros límites:</b> una cancelación tarde en el día deja poco tiempo para volver a reservar ese día, y no hay paquetes con link de pago.</p></div>`)+
      card("Agencias que cancelaron y si volvieron a reservar","Barras = agencias que cancelaron ese día · línea = de esas, % que volvió a reservar lo mismo ese día",cv("cClR",260)+tbl(["Día","Agencias que cancelaron","Volvieron a reservar","% que volvió","Se confirmó","No volvieron"],"clRt"))+
      card("Según quién canceló","Antes (todos los días previos) contra después de la prendida: ¿cambia cuando la cancelación la hace la agencia?",`<table class="stbl"><thead><tr><th>Quién canceló</th><th class="num">Agencias que cancelaron antes</th><th class="num">% volvió antes</th><th class="num">Agencias que cancelaron después</th><th class="num">% volvió después</th><th class="num">% se confirmó después</th></tr></thead><tbody id="clMo"></tbody></table>`));
   $("impBack").onclick=()=>setPage("lista");

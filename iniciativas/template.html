@@ -1401,7 +1401,7 @@ function renderCl(d,cfg){
     return `<div style="background:var(--panel2);border-radius:10px;padding:12px 14px">`+
       one(`Antes de la prendida: ${fmtN(Math.round(tB))} agencias cancelaron (promedio de los mismos días de la semana)`,tB,vB,pB)+
       one(`Después de la prendida: ${fmtN(tP)} agencias cancelaron`,tP,vP,pP)+
-      `<div class="card-sub" style="margin-top:2px">${lg(C.pag,"Volvieron a reservar lo mismo y la nueva reserva se pagó")}${lg(C.nopag,"Volvieron a reservar pero no se pagó")}${lg(C.no,"No volvieron a reservar ese día")}</div></div>`;};
+      `<div class="card-sub" style="margin-top:2px">${lg(C.pag,"Volvieron a reservar lo mismo y la nueva reserva se pagó")}${lg(C.nopag,"Volvieron a reservar pero se cancelaron")}${lg(C.no,"No volvieron a reservar ese día")}</div></div>`;};
   const row=(t,cards)=>`<div class="card-sub" style="margin:14px 0 6px;font-weight:700">${t}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${cards}</div>`;
   const pp=(a,b)=>(a-b>=0?"+":"")+nf(a-b)+" pp";
   $("impact").innerHTML=head+

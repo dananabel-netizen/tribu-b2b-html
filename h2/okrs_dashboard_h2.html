@@ -58,7 +58,7 @@ body,main,.card,.filter-bar{transition:background .25s,border-color .25s,color .
     <div class="logo-sub">H2 FY27 · Octubre 2026 — Marzo 2027</div>
   </div>
   <div style="display:flex;align-items:center;gap:14px">
-    <span class="upd">Actualizado: 2026-12-15 10:39</span>
+    <span class="upd">Actualizado: 2026-12-16 10:00</span>
     <button id="refresh-btn" onclick="pedirActualizacion(this)" title="Pide traer los datos de hoy del datalake">🔄 Actualizar</button>
     <a id="portal-btn" href="https://script.google.com/a/macros/despegar.com/s/AKfycbw7nuX4vsH9zFXOtLwxTpXszKAFKMGKH9uJhPr5JQkX5BYeZWLy7PaSiyyn-X-LqXx5tw/exec" target="_blank" rel="noopener" title="Portal de dashboards">🗂️ Portal de dashboards</a>
     <button id="theme-btn" onclick="toggleTheme()" title="Modo noche/día">🌙</button>
@@ -88,14 +88,17 @@ var SRC='m';
 function dataKey(base){return (SRC==='p'&&DATA[base+'_prog'])?DATA[base+'_prog']:DATA[base];}
 function rowByMonth(rows,field,m){return (rows||[]).find(function(r){return String(r[field]||"").substring(0,7)===m;});}
 
+// KR 1.2 CPO: carga manual por ahora (sin query). Actual por mes, mismo orden que MONTHS (Oct, Nov, ...).
+// Budget informado (no se usa en el calculo; el cumplimiento va contra los targets): Oct 2,18 / Nov 1,94.
+var CPO_MANUAL=[2.32,2.375];
 var KRS=[
   {id:"kr11",squad:"es",peso:1,label:"KR 1.1 - GB de ventas por utilización de métodos de pago propios (HDOpay y Cta Cte)",targets:[3282530.45,3883044.26,4461921.25,5729302.40,6214359.64,7760774.05],inverted:false,
    fmtA:function(v){return v!==null?'$'+Math.round(v).toLocaleString("es-AR"):null;},fmtT:function(v){return '$'+Math.round(v).toLocaleString("es-AR");},
    getActual:function(i){var r=rowByMonth(dataKey('kr11'),"mes",MONTHS[i]);return r?r.gb_metodo_propio:null;},
    getTarget:function(i){var r=rowByMonth(dataKey('kr11'),"mes",MONTHS[i]);return(r&&r.target!=null)?Number(r.target):null;}},
-  {id:"kr12",squad:"es",peso:0,pending:true,label:"KR 1.2 - CPO Costo por Order",targets:[3.64,3.6,3.98,3.72,3.93,3.49],inverted:true,
+  {id:"kr12",squad:"es",peso:0,manual:true,label:"KR 1.2 - CPO Costo por Order",targets:[3.64,3.6,3.98,3.72,3.93,3.49],inverted:true,
    fmtA:function(v){return v!==null?v.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2}):null;},fmtT:function(v){return '≤ '+v.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});},
-   getActual:function(i){return null;}},
+   getActual:function(i){var v=CPO_MANUAL[i];return v===undefined?null:v;}},
   {id:"kr21",squad:"ce",peso:1,label:"KR 2.1 - Aumentar la cantidad de agencias que utilizan cotizaciones",targets:[7500,7718,7601,7910,7818,8100],inverted:false,
    fmtA:function(v){return v!==null?Math.round(v).toLocaleString("es-AR"):null;},fmtT:function(v){return v.toLocaleString("es-AR");},
    getActual:function(i){var r=rowByMonth(dataKey('kr21'),"mes",MONTHS[i]);return r?r.agencias_cotizadoras:null;},
@@ -144,6 +147,8 @@ function pesoPcts(krs){
   return krs.map(function(k){return k.peso>0&&tot>0?(k.peso/tot*100).toFixed(1)+'%':'—';});
 }
 var PEND_TAG='<span class="pend">pendiente</span>';
+var MANUAL_TAG='<span class="pend">carga manual</span>';
+function krTag(kr){return kr.pending?PEND_TAG:kr.manual?MANUAL_TAG:'';}
 
 function renderMensual(){
   var krs=filteredKRS();
@@ -172,7 +177,7 @@ function renderMensual(){
       return compliance(kr.getActual(i),tgtOf(kr,i),kr.inverted);
     });
     var q3=avg([comps[0],comps[1],comps[2]]),q4=avg([comps[3],comps[4],comps[5]]),h2=avg(comps);
-    html+='<tr><td style="text-align:center;font-weight:700;color:#5B21B6;white-space:nowrap;padding:11px 8px">'+krNro(kr.label)+'</td><td class="td-kr">'+krDesc(kr.label)+(kr.pending?PEND_TAG:'')+'</td><td style="text-align:center;font-weight:600;color:var(--muted);white-space:nowrap;padding:11px 6px">'+pesos[ki]+'</td>';
+    html+='<tr><td style="text-align:center;font-weight:700;color:#5B21B6;white-space:nowrap;padding:11px 8px">'+krNro(kr.label)+'</td><td class="td-kr">'+krDesc(kr.label)+krTag(kr)+'</td><td style="text-align:center;font-weight:600;color:var(--muted);white-space:nowrap;padding:11px 6px">'+pesos[ki]+'</td>';
     idxs.forEach(function(i){
       if(MONTHS[i]>cur){html+='<td>-</td>';return;}
       html+='<td>'+chip(comps[i])+(MONTHS[i]===cur&&comps[i]!==null?'<span class="tag">parcial</span>':'')+'</td>';
@@ -249,7 +254,7 @@ function renderProgreso(){
       delta=(diff>=0?'+':'')+Math.round(diff).toLocaleString('es-AR');
       deltaColor=(kr.inverted?(a<=t):(a>=t))?'#16a34a':'#cf222e';
     }
-    html+='<tr><td style="text-align:center;font-weight:700;color:#5B21B6;white-space:nowrap;padding:11px 8px">'+krNro(kr.label)+'</td><td class="td-kr">'+krDesc(kr.label)+(kr.pending?PEND_TAG:'')+'</td><td style="text-align:center;font-weight:600;color:var(--muted);white-space:nowrap;padding:11px 6px">'+pesos[ki]+'</td>';
+    html+='<tr><td style="text-align:center;font-weight:700;color:#5B21B6;white-space:nowrap;padding:11px 8px">'+krNro(kr.label)+'</td><td class="td-kr">'+krDesc(kr.label)+krTag(kr)+'</td><td style="text-align:center;font-weight:600;color:var(--muted);white-space:nowrap;padding:11px 6px">'+pesos[ki]+'</td>';
     html+='<td style="font-weight:700">'+(a!==null?kr.fmtA(a):'<span class="chip na">N/D</span>')+'</td>';
     html+='<td>'+(t!==null?kr.fmtT(t):'<span class="chip na">N/A</span>')+'</td>';
     html+='<td>'+chip(comp)+'</td>';
@@ -265,7 +270,7 @@ function renderProgreso(){
     var barColor=comp!==null?(comp>=100?'#22c55e':comp>=80?'#eab308':'#ef4444'):'#ddd';
     html+='<div class="card" style="padding:16px 20px;margin-bottom:8px">';
     html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
-    html+='<span><span style="font-weight:700;color:#5B21B6;font-size:12px;margin-right:8px">'+krNro(kr.label)+'</span><span style="font-weight:600;font-size:13px">'+krDesc(kr.label)+(kr.pending?PEND_TAG:'')+'</span></span>';
+    html+='<span><span style="font-weight:700;color:#5B21B6;font-size:12px;margin-right:8px">'+krNro(kr.label)+'</span><span style="font-weight:600;font-size:13px">'+krDesc(kr.label)+krTag(kr)+'</span></span>';
     html+='<span style="font-size:13px">'+(a!==null?kr.fmtA(a)+' / '+(t!==null?kr.fmtT(t):'?'):'N/D')+'&nbsp;&nbsp;'+chip(comp)+'</span>';
     html+='</div>';
     html+='<div style="background:#f0f0f0;border-radius:6px;height:10px"><div style="background:'+barColor+';width:'+barPct+'%;height:10px;border-radius:6px;transition:width .4s"></div></div>';

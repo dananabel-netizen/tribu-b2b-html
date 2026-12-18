@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-18",
  "weeks": [
   "2026-08-28",
   "2026-09-04",
@@ -15,7 +15,8 @@
   "2026-11-13",
   "2026-11-20",
   "2026-11-27",
-  "2026-12-04"
+  "2026-12-04",
+  "2026-12-11"
  ],
  "card": {
   "Hoteles": 171325,
@@ -85,6 +86,10 @@
    [
     57124,
     "meal_plans 14761 331;hotel_name 8684 383;zones 3049 99;accommodation_type 1963 45;roompack_tags 1341 23;hotel_type 1081 19;stars 1061 30;rate_score 986 17;total_price_range 732 22;amenities_groups 377 18;hotel_chains 243 6;amenities 200 6;offers 75 0;payment_type 72 1;promo_campaign 55 0"
+   ],
+   [
+    57934,
+    "meal_plans 15402 372;hotel_name 8590 368;zones 3017 90;accommodation_type 1932 49;roompack_tags 1455 28;hotel_type 1095 29;stars 1017 34;rate_score 971 24;total_price_range 742 23;amenities_groups 399 18;hotel_chains 249 6;amenities 176 5;payment_type 84 4;offers 60 3;promo_campaign 23 0"
    ]
   ],
   "Vuelos": [
@@ -147,6 +152,10 @@
    [
     54083,
     "escalas_side 8375 339;aerolinea_matrix 6216 241;Baggages_side 5462 221;escalas_matrix 4805 177;aerolinea_side 3751 165;precio_matrix_suggestion 3440 122;precio_matrix_default 2365 86;horariosal_side 1867 103;horarioregreso_side 1052 62;durvuelosalida_side 629 7;aeropuertoorigen_side 415 38;durvuelollegada_side 376 8;aeropuertodest_side 185 14;precios_side 98 5;escalas_cluster-non-stop 18 0;Alianza_side 2 0"
+   ],
+   [
+    55798,
+    "escalas_side 8029 360;aerolinea_matrix 6247 273;Baggages_side 5626 229;escalas_matrix 4801 200;aerolinea_side 3661 177;precio_matrix_suggestion 3419 136;precio_matrix_default 2450 101;horariosal_side 1722 104;horarioregreso_side 978 55;durvuelosalida_side 700 20;aeropuertoorigen_side 373 26;durvuelollegada_side 364 12;aeropuertodest_side 145 16;precios_side 124 5;escalas_cluster-non-stop 24 0;Alianza_side 7 0"
    ]
   ],
   "Paquetes": [
@@ -209,6 +218,10 @@
    [
     31780,
     "meal_plans 9306 87;hotel_name 4891 112;zones 2012 17;rate_score 900 7;accommodation_type 874 10;stars 717 5;hotel_type 703 7;roompack_tags 506 2;amenities_groups 149 0;payment_type 115 0;hotel_chains 113 2;amenities 90 4;promo_campaign 83 1"
+   ],
+   [
+    31835,
+    "meal_plans 9484 115;hotel_name 4662 116;zones 2064 19;rate_score 926 9;accommodation_type 878 9;hotel_type 808 6;stars 671 5;roompack_tags 569 1;amenities_groups 161 4;hotel_chains 134 1;payment_type 120 1;amenities 104 0;promo_campaign 34 0"
    ]
   ],
   "Autos": [
@@ -271,6 +284,10 @@
    [
     3826,
     "filter_payment_method 1603 83;filter_category 687 24;filter_provider 505 40;filter_number_of_passengers 449 20;filter_transmission 309 14;filter_deliver_method 172 8;filter_zones 71 2;filter_engine_type 17 0;filter_promotion 10 0"
+   ],
+   [
+    3563,
+    "filter_payment_method 1400 76;filter_category 639 31;filter_provider 428 27;filter_number_of_passengers 355 17;filter_transmission 304 14;filter_deliver_method 171 7;filter_zones 57 1;filter_promotion 14 1;filter_engine_type 9 0"
    ]
   ],
   "Actividades": [
@@ -333,6 +350,10 @@
    [
     6022,
     "ai-keyword-filter 1312 39;experience-type-filter 46 1;inclusions-filter 20 0;score-filter 11 0;duration-filter 9 0;price 6 0;category-filter 3 0"
+   ],
+   [
+    6021,
+    "ai-keyword-filter 1282 40;experience-type-filter 31 1;inclusions-filter 28 1;score-filter 11 0;duration-filter 7 1;price 4 0"
    ]
   ]
  },
@@ -398,6 +419,10 @@
     [
      25478,
      "meal_plans 4783 83;hotel_name 4696 171;zones 1465 35;accommodation_type 1182 23;rate_score 753 7;hotel_type 683 8;stars 563 10;total_price_range 502 12;roompack_tags 305 7;amenities_groups 179 7;hotel_chains 113 3;amenities 70 1;offers 27 0;promo_campaign 20 0;payment_type 9 0"
+    ],
+    [
+     24013,
+     "hotel_name 4422 161;meal_plans 4407 96;zones 1266 26;accommodation_type 1093 29;rate_score 677 12;hotel_type 662 17;stars 504 11;total_price_range 463 9;roompack_tags 313 8;amenities_groups 176 8;hotel_chains 114 1;amenities 58 3;payment_type 20 0;offers 13 0;promo_campaign 9 0"
     ]
    ],
    "MX": [
@@ -460,6 +485,10 @@
     [
      13697,
      "meal_plans 3604 84;hotel_name 1940 102;zones 353 22;accommodation_type 283 10;roompack_tags 238 5;stars 213 9;total_price_range 103 7;hotel_type 82 3;rate_score 72 3;amenities 54 2;hotel_chains 53 2;amenities_groups 52 6;payment_type 24 0;offers 17 0;promo_campaign 9 0"
+    ],
+    [
+     12665,
+     "meal_plans 3473 87;hotel_name 1686 93;zones 320 13;accommodation_type 229 6;roompack_tags 227 6;stars 218 9;total_price_range 103 2;rate_score 79 4;hotel_type 74 3;amenities 54 1;amenities_groups 49 2;hotel_chains 37 1;payment_type 24 3;offers 23 2;promo_campaign 5 0"
     ]
    ],
    "CO": [
@@ -522,6 +551,10 @@
     [
      10570,
      "meal_plans 4598 112;hotel_name 895 36;zones 729 22;roompack_tags 332 4;accommodation_type 168 4;stars 153 8;hotel_type 97 2;amenities_groups 72 2;rate_score 40 1;hotel_chains 34 0;total_price_range 33 0;amenities 25 0;payment_type 25 1;offers 17 0;promo_campaign 13 0"
+    ],
+    [
+     12710,
+     "meal_plans 5457 129;hotel_name 1129 54;zones 897 33;roompack_tags 373 7;accommodation_type 218 4;stars 168 7;hotel_type 133 6;amenities_groups 77 4;total_price_range 72 4;rate_score 63 0;hotel_chains 56 1;payment_type 31 0;amenities 24 0;offers 16 1;promo_campaign 5 0"
     ]
    ],
    "AR": [
@@ -584,6 +617,10 @@
     [
      4813,
      "meal_plans 1078 44;hotel_name 828 67;roompack_tags 362 7;zones 302 17;accommodation_type 243 7;hotel_type 175 3;rate_score 97 6;stars 80 3;total_price_range 74 3;amenities_groups 53 3;amenities 42 3;hotel_chains 19 0;payment_type 11 0;offers 11 0;promo_campaign 10 0"
+    ],
+    [
+     5651,
+     "meal_plans 1235 42;hotel_name 967 55;roompack_tags 439 6;zones 347 15;accommodation_type 290 9;hotel_type 169 2;rate_score 122 7;total_price_range 86 8;stars 74 6;amenities_groups 70 4;amenities 33 1;hotel_chains 18 2;payment_type 8 1;offers 4 0;promo_campaign 3 0"
     ]
    ],
    "CL": [
@@ -646,6 +683,10 @@
     [
      1211,
      "meal_plans 324 6;hotel_name 158 1;zones 109 2;roompack_tags 40 0;accommodation_type 39 1;hotel_type 27 3;stars 22 0;hotel_chains 16 0;rate_score 15 0;total_price_range 11 0;amenities_groups 10 0;amenities 3 0;promo_campaign 1 0;payment_type 1 0;offers 1 0"
+    ],
+    [
+     1280,
+     "meal_plans 374 9;hotel_name 157 2;zones 110 3;accommodation_type 54 0;hotel_type 37 1;roompack_tags 34 1;stars 22 0;rate_score 15 0;hotel_chains 15 0;amenities_groups 14 0;total_price_range 9 0;amenities 3 0;offers 1 0;payment_type 1 0"
     ]
    ],
    "PE": [
@@ -708,6 +749,10 @@
     [
      845,
      "meal_plans 289 1;hotel_name 130 4;zones 76 1;roompack_tags 42 0;accommodation_type 29 0;stars 23 0;hotel_chains 7 0;hotel_type 7 0;amenities_groups 6 0;total_price_range 4 0;amenities 3 0;rate_score 3 0;offers 2 0;promo_campaign 2 0;payment_type 1 0"
+    ],
+    [
+     1056,
+     "meal_plans 343 5;hotel_name 184 3;zones 68 0;roompack_tags 44 0;accommodation_type 35 1;stars 26 0;hotel_type 11 0;hotel_chains 9 1;rate_score 8 0;amenities_groups 7 0;total_price_range 5 0;amenities 3 0;offers 1 0;promo_campaign 1 0"
     ]
    ],
    "OT": [
@@ -770,6 +815,10 @@
     [
      510,
      "meal_plans 85 1;hotel_name 37 2;roompack_tags 22 0;accommodation_type 19 0;zones 15 0;hotel_type 10 0;stars 7 0;rate_score 6 0;amenities_groups 5 0;total_price_range 5 0;amenities 3 0;payment_type 1 0;hotel_chains 1 1"
+    ],
+    [
+     559,
+     "meal_plans 113 4;hotel_name 45 0;roompack_tags 25 0;accommodation_type 13 0;hotel_type 9 0;zones 9 0;rate_score 7 1;amenities_groups 6 0;stars 5 1;total_price_range 4 0;offers 2 0;amenities 1 0"
     ]
    ]
   },
@@ -834,6 +883,10 @@
     [
      33087,
      "escalas_side 4051 109;aerolinea_matrix 3615 104;Baggages_side 3164 86;escalas_matrix 3025 83;precio_matrix_suggestion 2271 57;aerolinea_side 1945 56;precio_matrix_default 1455 39;horariosal_side 849 27;durvuelosalida_side 444 7;horarioregreso_side 422 15;durvuelollegada_side 267 7;aeropuertoorigen_side 92 5;precios_side 51 0;aeropuertodest_side 28 1;escalas_cluster-non-stop 8 0"
+    ],
+    [
+     33526,
+     "escalas_side 3970 146;aerolinea_matrix 3581 113;Baggages_side 3272 108;escalas_matrix 2982 92;precio_matrix_suggestion 2208 74;aerolinea_side 1925 70;precio_matrix_default 1505 43;horariosal_side 753 40;durvuelosalida_side 498 14;horarioregreso_side 375 12;durvuelollegada_side 260 8;aeropuertoorigen_side 69 1;precios_side 67 4;aeropuertodest_side 33 2;escalas_cluster-non-stop 12 0;Alianza_side 2 0"
     ]
    ],
    "MX": [
@@ -896,6 +949,10 @@
     [
      10601,
      "escalas_side 2623 142;Baggages_side 1229 71;aerolinea_matrix 1216 64;aerolinea_side 962 64;escalas_matrix 747 38;horariosal_side 570 38;precio_matrix_suggestion 508 29;precio_matrix_default 344 16;horarioregreso_side 314 20;aeropuertoorigen_side 312 33;aeropuertodest_side 152 12;durvuelosalida_side 48 0;precios_side 21 3;durvuelollegada_side 21 0;escalas_cluster-non-stop 6 0;Alianza_side 2 0"
+    ],
+    [
+     9764,
+     "escalas_side 2230 126;Baggages_side 1183 55;aerolinea_matrix 1067 57;aerolinea_side 817 53;escalas_matrix 644 29;horariosal_side 481 37;precio_matrix_suggestion 429 17;precio_matrix_default 302 14;aeropuertoorigen_side 289 25;horarioregreso_side 283 28;aeropuertodest_side 109 14;durvuelosalida_side 35 0;precios_side 25 0;durvuelollegada_side 13 0;escalas_cluster-non-stop 8 0;Alianza_side 4 0"
     ]
    ],
    "CO": [
@@ -958,6 +1015,10 @@
     [
      6533,
      "escalas_side 1004 72;aerolinea_matrix 762 54;escalas_matrix 547 43;Baggages_side 530 47;aerolinea_side 435 30;precio_matrix_suggestion 352 27;horariosal_side 313 31;precio_matrix_default 301 24;horarioregreso_side 245 22;durvuelosalida_side 51 0;durvuelollegada_side 29 0;precios_side 10 1;escalas_cluster-non-stop 3 0;aeropuertodest_side 2 0;aeropuertoorigen_side 1 0"
+    ],
+    [
+     7937,
+     "escalas_side 1092 72;aerolinea_matrix 870 70;Baggages_side 613 50;escalas_matrix 610 54;aerolinea_side 508 42;precio_matrix_suggestion 398 32;horariosal_side 360 23;precio_matrix_default 322 30;horarioregreso_side 238 13;durvuelosalida_side 57 2;durvuelollegada_side 28 1;precios_side 15 0;aeropuertoorigen_side 4 0;aeropuertodest_side 2 0;escalas_cluster-non-stop 1 0"
     ]
    ],
    "AR": [
@@ -1020,6 +1081,10 @@
     [
      1964,
      "escalas_side 441 10;aerolinea_matrix 302 10;Baggages_side 294 10;escalas_matrix 251 8;aerolinea_side 198 8;precio_matrix_suggestion 159 6;precio_matrix_default 137 4;horariosal_side 72 5;durvuelosalida_side 67 0;durvuelollegada_side 47 1;horarioregreso_side 33 3;precios_side 13 1;aeropuertoorigen_side 10 0;aeropuertodest_side 3 1;escalas_cluster-non-stop 1 0"
+    ],
+    [
+     2589,
+     "escalas_side 477 13;aerolinea_matrix 358 18;Baggages_side 317 13;escalas_matrix 295 16;precio_matrix_suggestion 219 9;aerolinea_side 214 6;precio_matrix_default 139 6;horariosal_side 77 3;durvuelosalida_side 73 2;horarioregreso_side 45 2;durvuelollegada_side 43 1;precios_side 14 1;aeropuertoorigen_side 11 0;escalas_cluster-non-stop 2 0;aeropuertodest_side 1 0"
     ]
    ],
    "CL": [
@@ -1082,6 +1147,10 @@
     [
      1138,
      "Baggages_side 173 2;escalas_side 165 3;aerolinea_matrix 138 2;aerolinea_side 125 3;escalas_matrix 86 2;precio_matrix_default 50 1;precio_matrix_suggestion 49 1;horariosal_side 42 0;horarioregreso_side 22 0;durvuelosalida_side 19 0;durvuelollegada_side 12 0;precios_side 2 0"
+    ],
+    [
+     1090,
+     "escalas_side 181 2;Baggages_side 169 3;aerolinea_matrix 158 7;aerolinea_side 126 5;escalas_matrix 107 4;precio_matrix_default 77 3;precio_matrix_suggestion 60 1;horariosal_side 44 1;durvuelosalida_side 35 2;horarioregreso_side 27 0;durvuelollegada_side 20 2;precios_side 2 0;escalas_cluster-non-stop 1 0;Alianza_side 1 0"
     ]
    ],
    "PE": [
@@ -1144,6 +1213,10 @@
     [
      743,
      "aerolinea_matrix 181 7;escalas_matrix 148 3;precio_matrix_suggestion 100 2;escalas_side 91 3;aerolinea_side 86 4;precio_matrix_default 78 2;Baggages_side 70 5;horariosal_side 20 2;horarioregreso_side 16 2;precios_side 1 0"
+    ],
+    [
+     872,
+     "aerolinea_matrix 212 8;escalas_matrix 162 5;precio_matrix_default 105 5;precio_matrix_suggestion 104 3;escalas_side 74 1;aerolinea_side 71 1;Baggages_side 67 0;horarioregreso_side 10 0;horariosal_side 7 0;durvuelosalida_side 2 0;precios_side 1 0"
     ]
    ],
    "OT": [
@@ -1206,6 +1279,10 @@
     [
      17,
      "Baggages_side 2 0;aerolinea_matrix 2 0;escalas_matrix 1 0;horariosal_side 1 0;precio_matrix_suggestion 1 0"
+    ],
+    [
+     20,
+     "escalas_side 5 0;Baggages_side 5 0;aerolinea_matrix 1 0;escalas_matrix 1 0;precio_matrix_suggestion 1 0"
     ]
    ]
   },
@@ -1270,6 +1347,10 @@
     [
      3061,
      "filter_payment_method 1336 66;filter_category 575 21;filter_provider 438 32;filter_number_of_passengers 338 12;filter_transmission 285 14;filter_deliver_method 133 6;filter_zones 61 2;filter_engine_type 16 0;filter_promotion 9 0"
+    ],
+    [
+     2769,
+     "filter_payment_method 1138 59;filter_category 497 23;filter_provider 372 23;filter_transmission 276 14;filter_number_of_passengers 269 14;filter_deliver_method 132 4;filter_zones 35 0;filter_promotion 14 1;filter_engine_type 7 0"
     ]
    ],
    "MX": [
@@ -1332,6 +1413,10 @@
     [
      282,
      "filter_payment_method 114 7;filter_number_of_passengers 55 3;filter_category 43 2;filter_provider 25 4;filter_deliver_method 10 1;filter_zones 7 0;filter_transmission 7 0;filter_promotion 1 0;filter_engine_type 1 0"
+    ],
+    [
+     277,
+     "filter_payment_method 113 9;filter_category 59 4;filter_number_of_passengers 53 3;filter_provider 25 2;filter_deliver_method 15 1;filter_zones 10 0;filter_transmission 9 0"
     ]
    ],
    "CO": [
@@ -1394,6 +1479,10 @@
     [
      130,
      "filter_payment_method 37 5;filter_number_of_passengers 19 2;filter_category 15 0;filter_provider 11 2;filter_deliver_method 5 1;filter_transmission 3 0"
+    ],
+    [
+     152,
+     "filter_payment_method 53 4;filter_category 33 2;filter_provider 12 1;filter_deliver_method 10 1;filter_number_of_passengers 8 0;filter_transmission 7 0;filter_zones 3 1;filter_engine_type 2 0"
     ]
    ],
    "AR": [
@@ -1456,6 +1545,10 @@
     [
      268,
      "filter_payment_method 81 5;filter_category 31 1;filter_number_of_passengers 29 3;filter_provider 25 2;filter_deliver_method 20 0;filter_transmission 4 0;filter_zones 2 0"
+    ],
+    [
+     314,
+     "filter_payment_method 81 4;filter_category 43 2;filter_number_of_passengers 20 0;filter_provider 17 1;filter_deliver_method 10 1;filter_transmission 5 0;filter_zones 2 0"
     ]
    ],
    "CL": [
@@ -1518,6 +1611,10 @@
     [
      73,
      "filter_payment_method 30 0;filter_category 19 0;filter_transmission 10 0;filter_number_of_passengers 6 0;filter_provider 6 0;filter_deliver_method 4 0;filter_zones 1 0"
+    ],
+    [
+     38,
+     "filter_payment_method 12 0;filter_transmission 5 0;filter_zones 5 0;filter_category 5 0;filter_number_of_passengers 3 0;filter_deliver_method 2 0"
     ]
    ],
    "PE": [
@@ -1580,6 +1677,10 @@
     [
      11,
      "filter_payment_method 5 0;filter_category 4 0;filter_number_of_passengers 2 0"
+    ],
+    [
+     12,
+     "filter_payment_method 3 0;filter_category 2 0;filter_zones 2 0;filter_deliver_method 2 0;filter_number_of_passengers 2 0;filter_transmission 2 0;filter_provider 2 0"
     ]
    ],
    "OT": [
@@ -1637,6 +1738,10 @@
     ],
     [
      0,
+     ""
+    ],
+    [
+     1,
      ""
     ],
     [
@@ -1706,6 +1811,10 @@
     [
      3399,
      "ai-keyword-filter 848 18;experience-type-filter 30 1;inclusions-filter 10 0;score-filter 6 0;duration-filter 2 0;category-filter 2 0;price 1 0"
+    ],
+    [
+     3257,
+     "ai-keyword-filter 785 16;experience-type-filter 15 0;inclusions-filter 15 0;score-filter 4 0;duration-filter 3 0;price 1 0"
     ]
    ],
    "MX": [
@@ -1768,6 +1877,10 @@
     [
      1044,
      "ai-keyword-filter 214 2;experience-type-filter 8 0;inclusions-filter 5 0;duration-filter 3 0;price 2 0;category-filter 1 0;score-filter 1 0"
+    ],
+    [
+     993,
+     "ai-keyword-filter 229 8;experience-type-filter 8 0;score-filter 3 0;inclusions-filter 1 0;duration-filter 1 0"
     ]
    ],
    "CO": [
@@ -1830,6 +1943,10 @@
     [
      1042,
      "ai-keyword-filter 165 16;inclusions-filter 5 0;experience-type-filter 2 0;score-filter 2 0;duration-filter 2 0;price 1 0"
+    ],
+    [
+     1146,
+     "ai-keyword-filter 162 12;inclusions-filter 8 1;experience-type-filter 7 1;price 3 0;duration-filter 2 1;score-filter 2 0"
     ]
    ],
    "AR": [
@@ -1892,6 +2009,10 @@
     [
      266,
      "ai-keyword-filter 37 1;experience-type-filter 4 0;duration-filter 2 0;price 2 0;score-filter 1 0"
+    ],
+    [
+     334,
+     "ai-keyword-filter 46 3;inclusions-filter 3 0;duration-filter 1 0;experience-type-filter 1 0"
     ]
    ],
    "CL": [
@@ -1954,6 +2075,10 @@
     [
      112,
      "ai-keyword-filter 15 1;experience-type-filter 1 0"
+    ],
+    [
+     124,
+     "ai-keyword-filter 25 0;inclusions-filter 1 0;score-filter 1 0"
     ]
    ],
    "PE": [
@@ -2016,6 +2141,10 @@
     [
      153,
      "ai-keyword-filter 30 1;score-filter 1 0;experience-type-filter 1 0"
+    ],
+    [
+     150,
+     "ai-keyword-filter 29 1"
     ]
    ],
    "OT": [
@@ -2078,6 +2207,10 @@
     [
      6,
      "ai-keyword-filter 3 0"
+    ],
+    [
+     17,
+     "ai-keyword-filter 6 0;score-filter 1 0"
     ]
    ]
   },
@@ -2142,6 +2275,10 @@
     [
      19630,
      "meal_plans 5533 54;hotel_name 3694 84;zones 1322 10;rate_score 677 5;accommodation_type 660 8;hotel_type 509 5;stars 469 2;roompack_tags 189 2;amenities_groups 83 0;hotel_chains 53 1;payment_type 49 0;promo_campaign 44 1;amenities 30 3"
+    ],
+    [
+     18729,
+     "meal_plans 5364 69;hotel_name 3476 90;zones 1292 11;rate_score 704 8;accommodation_type 656 9;hotel_type 589 1;stars 426 3;roompack_tags 151 0;amenities_groups 81 3;hotel_chains 60 1;amenities 44 0;promo_campaign 20 0;payment_type 18 0"
     ]
    ],
    "MX": [
@@ -2204,6 +2341,10 @@
     [
      3478,
      "meal_plans 1176 10;hotel_name 558 14;zones 124 1;stars 82 2;accommodation_type 52 0;rate_score 45 0;roompack_tags 39 0;hotel_type 33 0;payment_type 25 0;hotel_chains 21 0;amenities 19 1;promo_campaign 9 0;amenities_groups 8 0"
+    ],
+    [
+     2904,
+     "meal_plans 1047 18;hotel_name 463 10;zones 105 1;stars 67 0;rate_score 35 0;accommodation_type 34 0;roompack_tags 33 0;payment_type 26 1;amenities 20 0;hotel_type 17 2;hotel_chains 17 0;amenities_groups 8 0;promo_campaign 1 0"
     ]
    ],
    "CO": [
@@ -2266,6 +2407,10 @@
     [
      3053,
      "meal_plans 1258 15;zones 196 4;hotel_name 189 2;roompack_tags 72 0;accommodation_type 51 1;hotel_type 43 2;stars 34 0;rate_score 32 1;payment_type 24 0;amenities_groups 15 0;hotel_chains 13 0;promo_campaign 10 0;amenities 6 0"
+    ],
+    [
+     3736,
+     "meal_plans 1588 18;zones 236 3;hotel_name 234 2;roompack_tags 119 0;accommodation_type 51 0;stars 48 1;hotel_type 42 2;payment_type 39 0;rate_score 32 0;amenities_groups 22 1;hotel_chains 12 0;amenities 7 0;promo_campaign 4 0"
     ]
    ],
    "AR": [
@@ -2328,6 +2473,10 @@
     [
      3368,
      "meal_plans 645 5;hotel_name 228 7;zones 187 1;roompack_tags 167 0;rate_score 102 0;stars 69 0;hotel_type 65 0;accommodation_type 51 1;amenities_groups 23 0;amenities 19 0;promo_campaign 12 0;payment_type 10 0;hotel_chains 3 0"
+    ],
+    [
+     4538,
+     "meal_plans 820 3;zones 260 3;hotel_name 255 10;roompack_tags 222 1;rate_score 121 1;hotel_type 120 0;accommodation_type 81 0;stars 65 1;amenities_groups 31 0;payment_type 27 0;amenities 25 0;hotel_chains 15 0;promo_campaign 8 0"
     ]
    ],
    "CL": [
@@ -2390,6 +2539,10 @@
     [
      1571,
      "meal_plans 564 3;hotel_name 169 4;zones 161 1;accommodation_type 56 0;hotel_type 45 0;rate_score 39 1;stars 35 0;roompack_tags 33 0;hotel_chains 21 1;amenities_groups 18 0;amenities 16 0;payment_type 6 0;promo_campaign 4 0"
+    ],
+    [
+     1375,
+     "meal_plans 512 4;hotel_name 172 3;zones 144 0;accommodation_type 50 0;stars 46 0;hotel_type 33 1;roompack_tags 32 0;rate_score 30 0;hotel_chains 24 0;amenities_groups 14 0;amenities 7 0;payment_type 3 0;promo_campaign 1 0"
     ]
    ],
    "PE": [
@@ -2452,6 +2605,10 @@
     [
      680,
      "meal_plans 130 0;hotel_name 53 1;stars 28 1;zones 22 0;hotel_type 8 0;roompack_tags 6 0;rate_score 5 0;accommodation_type 4 0;promo_campaign 4 0;hotel_chains 2 0;amenities_groups 2 0;payment_type 1 0"
+    ],
+    [
+     553,
+     "meal_plans 153 3;hotel_name 62 1;zones 27 1;stars 19 0;roompack_tags 12 0;hotel_type 7 0;payment_type 7 0;hotel_chains 6 0;accommodation_type 6 0;amenities_groups 5 0;rate_score 4 0;amenities 1 0"
     ]
    ],
    "OT": [
@@ -2509,6 +2666,10 @@
     ],
     [
      5,
+     ""
+    ],
+    [
+     0,
      ""
     ],
     [
